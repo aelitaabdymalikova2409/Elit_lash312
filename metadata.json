@@ -2,7 +2,5 @@
   "name": "Elit_lash Studio",
   "description": "Премиальная студия красоты Elit_lash Studio в Бишкеке: наращивание ресниц (Classic–5D), LED-наращивание, ламинирование ресниц и бровей, шугаринг.",
   "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "majorCapabilities": []
 }
