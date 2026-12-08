@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { CalendarDays, Menu, X } from 'lucide-react';
 import { buildWhatsAppLink } from '../data/studioData';
 import { Language, UiStrings } from '../data/translations';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { BOOKING_STRINGS } from '../booking/i18n';
+import { bookingHref as onlineBookingHref, onInternalLinkClick } from '../booking/router';
 
 interface HeaderProps {
   studioName: string;
@@ -60,12 +62,12 @@ export function Header({
         {/* Zone 3: 1 primary CTA + mobile menu toggle */}
         <div className="flex items-center gap-3 shrink-0">
           <a
-            href={bookingHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-xs font-semibold tracking-wide text-[#FFFDF9] bg-[#2A211C] hover:bg-[#96703B] rounded-lg transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B68D52]"
+            href={onlineBookingHref()}
+            onClick={(e) => onInternalLinkClick(e, onlineBookingHref())}
+            className="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-semibold tracking-wide text-[#FFFDF9] bg-[#2A211C] hover:bg-[#96703B] rounded-lg transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B68D52]"
           >
-            {strings.nav.bookOnline}
+            <CalendarDays className="w-3.5 h-3.5" />
+            {BOOKING_STRINGS[language].siteCta}
           </a>
 
           <button
@@ -101,13 +103,24 @@ export function Header({
               {link.label}
             </a>
           ))}
-          <div className="pt-2">
+          <div className="pt-2 space-y-2">
+            <a
+              href={onlineBookingHref()}
+              onClick={(e) => {
+                setMobileOpen(false);
+                onInternalLinkClick(e, onlineBookingHref());
+              }}
+              className="flex items-center justify-center gap-2 w-full px-5 py-3 text-sm font-semibold tracking-wide text-[#FFFDF9] bg-[#2A211C] hover:bg-[#96703B] rounded-lg transition-colors min-h-[44px]"
+            >
+              <CalendarDays className="w-4 h-4" />
+              {BOOKING_STRINGS[language].siteCta}
+            </a>
             <a
               href={bookingHref}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center justify-center w-full px-5 py-3 text-sm font-semibold text-[#FFFDF9] bg-[#2A211C] hover:bg-[#96703B] rounded-lg transition-colors min-h-[44px]"
+              className="flex items-center justify-center w-full px-5 py-3 text-sm font-semibold text-[#2A211C] bg-[#EFE6DD] hover:bg-[#E8D5B7] rounded-lg transition-colors min-h-[44px]"
             >
               {strings.nav.bookOnlineWhatsapp}
             </a>
