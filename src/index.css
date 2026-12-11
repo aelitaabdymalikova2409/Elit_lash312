@@ -37,3 +37,19 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Бегущая строка с погодой */
+.weather-ticker-inner {
+  animation: weather-ticker-scroll 40s linear infinite;
+}
+.weather-ticker:hover .weather-ticker-inner {
+  animation-play-state: paused;
+}
+.weather-ticker-track {
+  display: flex;
+  flex-shrink: 0;
+}
+@keyframes weather-ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}

@@ -19,6 +19,7 @@ import {
 } from './data/studioData';
 import { Language, UI_STRINGS } from './data/translations';
 import { Header } from './components/Header';
+import { WeatherTicker } from './components/WeatherTicker';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { ResilientImage } from './components/ResilientImage';
 import { BeforeAfterSlider } from './components/BeforeAfterSlider';
@@ -69,6 +70,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div id="top" className="min-h-screen bg-[#FAF6F1] text-[#2A211C] flex flex-col">
+        <WeatherTicker language={language} />
         <Header
           studioName={config.contacts.studioName}
           whatsappUrl={config.contacts.whatsappUrl}
