@@ -3,6 +3,7 @@ import {
   CalendarClock,
   Check,
   CheckCheck,
+  Ban,
   Clock,
   List,
   MessageCircle,
@@ -11,9 +12,10 @@ import {
   RefreshCw,
   RotateCcw,
   StickyNote,
+  Trash2,
   X,
 } from 'lucide-react';
-import type { Booking, BookingStatus, DayOverride, Service } from '../../../shared/types';
+import type { Booking, BookingStatus, DayOverride, Service, TimeBlock } from '../../../shared/types';
 import { daysInMonth, msToDateKey, msToHm, todayKey } from '../../../shared/time';
 import { adminApi, ApiError } from '../api';
 import { bookingTotalLabel, formatDateLong, formatDuration, formatPhone, servicePriceLabel } from '../format';
@@ -29,6 +31,8 @@ export function BookingsTab({ onAuthError }: { onAuthError: () => void }) {
   const [view, setView] = useState<'day' | 'month'>('day');
   const [filter, setFilter] = useState<Filter>('all');
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [blocks, setBlocks] = useState<TimeBlock[]>([]);
+  const [blocking, setBlocking] = useState(false);
   const [overrides, setOverrides] = useState<DayOverride[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(false);
@@ -53,6 +57,7 @@ export function BookingsTab({ onAuthError }: { onAuthError: () => void }) {
       try {
         const [b, s] = await Promise.all([adminApi.bookings(days[0], days[days.length - 1]), adminApi.schedule()]);
         setBookings(b.bookings);
+        setBlocks(b.blocks ?? []);
         setOverrides(s.overrides);
         setError(null);
       } catch (err) {
@@ -90,6 +95,17 @@ export function BookingsTab({ onAuthError }: { onAuthError: () => void }) {
     }
     return m;
   }, [bookings]);
+
+  const dayBlocks = view === 'day' ? blocks.filter((b) => msToDateKey(b.startMs) === day) : [];
+
+  const removeBlock = async (id: number) => {
+    try {
+      await adminApi.deleteBlock(id);
+      setBlocks((list) => list.filter((b) => b.id !== id));
+    } catch (err) {
+      handleErr(err);
+    }
+  };
 
   const overrideMap = useMemo(() => new Map(overrides.map((o) => [o.day, o])), [overrides]);
 
@@ -222,6 +238,9 @@ export function BookingsTab({ onAuthError }: { onAuthError: () => void }) {
             <Btn variant="ghost" onClick={() => void load()} aria-label="Обновить" loading={loading}>
               {!loading && <RefreshCw className="w-4 h-4" />}
             </Btn>
+            <Btn onClick={() => setBlocking(true)}>
+              <Ban className="w-4 h-4" /> Заблокировать время
+            </Btn>
             <Btn variant="primary" onClick={() => setCreating(true)}>
               <Plus className="w-4 h-4" /> Новая запись
             </Btn>
@@ -244,6 +263,24 @@ export function BookingsTab({ onAuthError }: { onAuthError: () => void }) {
         </div>
 
         <ErrorLine message={error} />
+
+        {dayBlocks.map((bl) => (
+          <div
+            key={`block-${bl.id}`}
+            className="flex items-center gap-4 px-4 sm:px-5 py-3 rounded-2xl border border-dashed border-gold/40 bg-[repeating-linear-gradient(135deg,#F5EFE8,#F5EFE8_6px,#FAF6F1_6px,#FAF6F1_12px)]"
+          >
+            <Ban className="w-4 h-4 text-taupe shrink-0" />
+            <div className="flex-1 min-w-0 text-sm">
+              <span className="font-semibold tabular-nums">
+                {msToHm(bl.startMs)} – {msToHm(bl.endMs)}
+              </span>
+              <span className="text-taupe"> · время заблокировано{bl.note ? ` · ${bl.note}` : ''}</span>
+            </div>
+            <Btn variant="ghost" onClick={() => void removeBlock(bl.id)} aria-label="Снять блокировку">
+              <Trash2 className="w-4 h-4" /> <span className="hidden sm:inline">Снять</span>
+            </Btn>
+          </div>
+        ))}
 
         {visible.length === 0 ? (
           <Card className="p-10 text-center text-sm text-taupe">
@@ -284,6 +321,18 @@ export function BookingsTab({ onAuthError }: { onAuthError: () => void }) {
           setDay(msToDateKey(b.startMs));
           setView('day');
           setCreating(false);
+        }}
+        onAuthError={onAuthError}
+      />
+      <BlockModal
+        open={blocking}
+        defaultDate={day}
+        onClose={() => setBlocking(false)}
+        onCreated={(bl) => {
+          if (msToDateKey(bl.startMs).slice(0, 7) === month) setBlocks((list) => [...list, bl].sort((a, b) => a.startMs - b.startMs));
+          setDay(msToDateKey(bl.startMs));
+          setView('day');
+          setBlocking(false);
         }}
         onAuthError={onAuthError}
       />
@@ -747,3 +796,78 @@ function CreateBookingModal({
   );
 }
 
+
+export function BlockModal({
+  open,
+  defaultDate,
+  onClose,
+  onCreated,
+  onAuthError,
+}: {
+  open: boolean;
+  defaultDate: string;
+  onClose: () => void;
+  onCreated: (b: TimeBlock) => void;
+  onAuthError: () => void;
+}) {
+  const [date, setDate] = useState(defaultDate);
+  const [start, setStart] = useState('13:00');
+  const [end, setEnd] = useState('14:00');
+  const [note, setNote] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setDate(defaultDate < todayKey() ? todayKey() : defaultDate);
+      setNote('');
+      setError(null);
+    }
+  }, [open, defaultDate]);
+
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      const { block } = await adminApi.createBlock({ date, start, end, note: note || undefined });
+      onCreated(block);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) onAuthError();
+      else setError(err instanceof Error ? err.message : 'Ошибка');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal open={open} onClose={onClose} title="Заблокировать время">
+      <div className="space-y-4">
+        <p className="text-sm text-taupe">В это время клиенты не смогут записаться онлайн. Чтобы закрыть весь день, используйте раздел «График».</p>
+        <Field label="Дата">
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />
+        </Field>
+        <div className="flex items-end gap-2">
+          <Field label="С">
+            <input type="time" step={900} value={start} onChange={(e) => setStart(e.target.value)} className={`${inputCls} w-[130px]`} />
+          </Field>
+          <span className="pb-3 text-taupe">—</span>
+          <Field label="До">
+            <input type="time" step={900} value={end} onChange={(e) => setEnd(e.target.value)} className={`${inputCls} w-[130px]`} />
+          </Field>
+        </div>
+        <Field label="Причина (видна только вам)">
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Например: обед, учёба" className={inputCls} />
+        </Field>
+        <ErrorLine message={error} />
+        <div className="flex justify-end gap-2">
+          <Btn variant="ghost" onClick={onClose}>
+            Отмена
+          </Btn>
+          <Btn variant="primary" onClick={() => void save()} loading={saving} disabled={!date || !start || !end}>
+            Заблокировать
+          </Btn>
+        </div>
+      </div>
+    </Modal>
+  );
+}

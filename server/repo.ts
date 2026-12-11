@@ -7,6 +7,7 @@ import type {
   DayOverride,
   ScheduleSettings,
   Service,
+  TimeBlock,
 } from '../shared/types.js';
 import { DEFAULT_SETTINGS, sanitizeWeekly } from '../shared/schedule.js';
 
@@ -85,10 +86,27 @@ export async function busyBetween(fromMs: number, toMs: number, excludeId?: numb
      WHERE status <> 'cancelled'
        AND starts_at < to_timestamp($2::double precision / 1000)
        AND block_end > to_timestamp($1::double precision / 1000)
-       AND ($3::int IS NULL OR id <> $3::int)`,
+       AND ($3::int IS NULL OR id <> $3::int)
+     UNION ALL
+     SELECT (extract(epoch from starts_at) * 1000)::bigint, (extract(epoch from ends_at) * 1000)::bigint
+     FROM time_blocks
+     WHERE starts_at < to_timestamp($2::double precision / 1000)
+       AND ends_at > to_timestamp($1::double precision / 1000)`,
     [fromMs, toMs, excludeId ?? null]
   );
   return rows.map((r) => ({ startMs: num(r.s), endMs: num(r.e) }));
+}
+
+export async function listBlocks(fromMs: number, toMs: number): Promise<TimeBlock[]> {
+  const rows = await q(
+    `SELECT id, (extract(epoch from starts_at) * 1000)::bigint AS s, (extract(epoch from ends_at) * 1000)::bigint AS e, note
+     FROM time_blocks
+     WHERE starts_at < to_timestamp($2::double precision / 1000)
+       AND ends_at > to_timestamp($1::double precision / 1000)
+     ORDER BY starts_at`,
+    [fromMs, toMs]
+  );
+  return rows.map((r) => ({ id: num(r.id), startMs: num(r.s), endMs: num(r.e), note: r.note ?? null }));
 }
 
 const BOOKING_COLS = `id, client_name, client_phone, comment, services,

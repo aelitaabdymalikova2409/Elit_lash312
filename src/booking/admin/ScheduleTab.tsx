@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { CalendarOff, Save, Trash2 } from 'lucide-react';
-import type { DayOverride, ScheduleSettings, WeeklyDay } from '../../../shared/types';
-import { todayKey } from '../../../shared/time';
+import { Ban, CalendarOff, Save, Trash2 } from 'lucide-react';
+import type { DayOverride, ScheduleSettings, TimeBlock, WeeklyDay } from '../../../shared/types';
+import { msToDateKey, msToHm, todayKey } from '../../../shared/time';
 import { adminApi, ApiError } from '../api';
 import { formatDateLong } from '../format';
 import { Btn, Card, ErrorLine, Field, inputCls } from './ui';
+import { BlockModal } from './BookingsTab';
 
 const DAY_NAMES = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -12,6 +13,8 @@ const ORDER = [1, 2, 3, 4, 5, 6, 0];
 export function ScheduleTab({ onAuthError }: { onAuthError: () => void }) {
   const [settings, setSettings] = useState<ScheduleSettings | null>(null);
   const [overrides, setOverrides] = useState<DayOverride[]>([]);
+  const [blocks, setBlocks] = useState<TimeBlock[]>([]);
+  const [blockOpen, setBlockOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -35,6 +38,7 @@ export function ScheduleTab({ onAuthError }: { onAuthError: () => void }) {
       .then((r) => {
         setSettings(r.settings);
         setOverrides(r.overrides);
+        setBlocks(r.blocks ?? []);
       })
       .catch((err) => handleErr(err, setError));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -102,6 +106,15 @@ export function ScheduleTab({ onAuthError }: { onAuthError: () => void }) {
   };
 
   const upcoming = overrides.filter((o) => o.day >= todayKey());
+
+  const removeBlock = async (id: number) => {
+    try {
+      await adminApi.deleteBlock(id);
+      setBlocks((list) => list.filter((b) => b.id !== id));
+    } catch (err) {
+      handleErr(err, setOvError);
+    }
+  };
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
@@ -230,6 +243,47 @@ export function ScheduleTab({ onAuthError }: { onAuthError: () => void }) {
               <CalendarOff className="w-4 h-4" /> Применить
             </Btn>
           </div>
+        </Card>
+
+        <Card className="p-5 sm:p-6 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-xs uppercase tracking-[0.16em] text-gold-deep">Отдельные часы</div>
+              <div className="font-display text-xl font-semibold">Заблокированное время</div>
+            </div>
+            <Btn variant="primary" onClick={() => setBlockOpen(true)}>
+              <Ban className="w-4 h-4" /> Заблокировать время
+            </Btn>
+          </div>
+          {blocks.length === 0 ? (
+            <p className="text-sm text-taupe">Нет заблокированных часов.</p>
+          ) : (
+            <ul className="divide-y divide-gold/15">
+              {blocks.map((b) => (
+                <li key={b.id} className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium first-letter:uppercase">
+                      {formatDateLong(msToDateKey(b.startMs), 'ru')}, {msToHm(b.startMs)} – {msToHm(b.endMs)}
+                    </div>
+                    {b.note && <div className="text-xs text-taupe">{b.note}</div>}
+                  </div>
+                  <Btn variant="ghost" onClick={() => void removeBlock(b.id)} aria-label="Снять блокировку">
+                    <Trash2 className="w-4 h-4" />
+                  </Btn>
+                </li>
+              ))}
+            </ul>
+          )}
+          <BlockModal
+            open={blockOpen}
+            defaultDate={todayKey()}
+            onClose={() => setBlockOpen(false)}
+            onCreated={(b) => {
+              setBlocks((list) => [...list, b].sort((x, y) => x.startMs - y.startMs));
+              setBlockOpen(false);
+            }}
+            onAuthError={onAuthError}
+          />
         </Card>
 
         <Card className="p-5 sm:p-6">

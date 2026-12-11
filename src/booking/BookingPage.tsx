@@ -494,11 +494,28 @@ export function BookingPage() {
                               setTime(null);
                               setNotice(null);
                             }}
-                            dayMeta={(d) => ({ disabled: !daySlots || (daySlots[d]?.length ?? 0) === 0 })}
+                            dayMeta={(d) => {
+                              const st = availability?.month === month ? availability.dayStatus?.[d] : undefined;
+                              return {
+                                disabled: !daySlots || (daySlots[d]?.length ?? 0) === 0,
+                                tone: st === 'off' ? 'closed' : st === 'full' ? 'full' : 'default',
+                              };
+                            }}
                             today={today}
                             language={language}
                             loading={availLoading}
                           />
+                          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-taupe">
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="w-3 h-3 rounded border border-gold/40 bg-porcelain" /> {t.legendFree}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="w-3 h-3 rounded bg-powder" /> <span className="line-through decoration-gold/60">{t.legendFull}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="w-3 h-3 rounded bg-[repeating-linear-gradient(135deg,#EFE6DD,#EFE6DD_2px,#F5EFE8_2px,#F5EFE8_4px)] border border-gold/20" /> {t.legendOff}
+                            </span>
+                          </div>
                           {daySlots && !monthHasSlots && (
                             <p className="mt-4 text-sm text-taupe">
                               {t.noSlotsMonth}{' '}

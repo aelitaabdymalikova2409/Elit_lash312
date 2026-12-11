@@ -1,4 +1,4 @@
-import type { Booking, BookingStatus, DayOverride, ScheduleSettings, Service } from '../../shared/types';
+import type { Booking, BookingStatus, DayOverride, DayStatus, ScheduleSettings, Service, TimeBlock } from '../../shared/types';
 
 export class ApiError extends Error {
   constructor(
@@ -84,6 +84,7 @@ export interface AvailabilityResponse {
   today: string;
   horizonEnd: string;
   days: Record<string, string[]>;
+  dayStatus: Record<string, DayStatus>;
 }
 
 export interface CreatedBooking {
@@ -139,7 +140,7 @@ export const adminApi = {
   },
   session: () => request<{ ok: true }>('GET', 'admin-session', { admin: true }),
   bookings: (from: string, to: string) =>
-    request<{ bookings: Booking[] }>('GET', 'admin-bookings', { admin: true, params: { from, to } }),
+    request<{ bookings: Booking[]; blocks: TimeBlock[] }>('GET', 'admin-bookings', { admin: true, params: { from, to } }),
   createBooking: (body: {
     serviceIds: number[];
     date: string;
@@ -166,11 +167,14 @@ export const adminApi = {
     request<{ service: Service }>('PUT', 'admin-service', { admin: true, params: { id }, body }),
   deleteService: (id: number) => request<{ ok: true }>('DELETE', 'admin-service', { admin: true, params: { id } }),
   schedule: () =>
-    request<{ settings: ScheduleSettings; overrides: DayOverride[] }>('GET', 'admin-schedule', { admin: true }),
+    request<{ settings: ScheduleSettings; overrides: DayOverride[]; blocks: TimeBlock[] }>('GET', 'admin-schedule', { admin: true }),
   saveSettings: (body: ScheduleSettings) =>
     request<{ settings: ScheduleSettings }>('PUT', 'admin-settings', { admin: true, body }),
   putOverride: (body: DayOverride) =>
     request<{ override: DayOverride }>('PUT', 'admin-override', { admin: true, body }),
+  createBlock: (body: { date: string; start: string; end: string; note?: string }) =>
+    request<{ block: TimeBlock }>('POST', 'admin-block', { admin: true, body }),
+  deleteBlock: (id: number) => request<{ ok: true }>('DELETE', 'admin-block', { admin: true, params: { id } }),
   deleteOverride: (day: string) =>
     request<{ ok: true }>('DELETE', 'admin-override', { admin: true, params: { day } }),
 };

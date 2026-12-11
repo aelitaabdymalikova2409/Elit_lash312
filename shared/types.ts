@@ -71,6 +71,16 @@ export interface Booking {
   source: 'online' | 'admin';
 }
 
+export interface TimeBlock {
+  id: number;
+  startMs: number;
+  endMs: number;
+  note: string | null;
+}
+
+/** past — прошедший день, off — выходной, full — всё занято, open — есть время, beyond — запись ещё не открыта */
+export type DayStatus = 'past' | 'off' | 'full' | 'open' | 'beyond';
+
 export interface BusyInterval {
   startMs: number;
   /** конец с учётом перерыва после процедуры */

@@ -1,4 +1,5 @@
-// Начальный каталог услуг. Цены — по прайсу студии от 11.12.2026 (как в src/data/studioData.ts).
+// Начальный каталог услуг: Классика, 2D–3D, 4D–5D, LED (+200), ламинирование ресниц и бровей, снятие (+200).
+// Цены — по прайсу студии от 11.12.2026 (как в src/data/studioData.ts).
 // LED и снятие чужого наращивания — доплаты (+200 сом) к основной услуге.
 // Для «Мокрого эффекта» и «Коричневых ресниц» цены на сайте нет — они создаются
 // без цены («уточняется»), владелец указывает её в панели администратора.
@@ -42,28 +43,15 @@ export const SEED_SERVICES: SeedService[] = [
   },
   {
     slug: 'volume-2d',
-    nameRu: 'Двойной объём 2D',
-    nameKy: '2D кош көлөм',
-    nameEn: '2D Double Volume',
-    descriptionRu: 'Лёгкий пучок из двух ресниц — мягкая выразительность без утяжеления.',
-    durationMin: 135,
-    price: 1800,
-    priceMax: null,
-    image: IMG.lash,
-    sortOrder: 20,
-    isAddon: false,
-  },
-  {
-    slug: 'volume-3d',
-    nameRu: 'Тройной объём 3D',
-    nameKy: '3D үч эселүү көлөм',
-    nameEn: '3D Triple Volume',
-    descriptionRu: 'Заметная густота и глубина взгляда при сохранении лёгкости.',
+    nameRu: 'Объём 2D–3D',
+    nameKy: '2D–3D көлөм',
+    nameEn: '2D–3D Volume',
+    descriptionRu: 'Лёгкий или более густой объём — мягкая выразительность без утяжеления.',
     durationMin: 150,
     price: 1800,
     priceMax: null,
     image: IMG.lash,
-    sortOrder: 30,
+    sortOrder: 20,
     isAddon: false,
   },
   {
@@ -91,32 +79,6 @@ export const SEED_SERVICES: SeedService[] = [
     image: IMG.lash,
     sortOrder: 50,
     isAddon: true,
-  },
-  {
-    slug: 'wet-effect',
-    nameRu: 'Мокрый эффект',
-    nameKy: 'Нымдуу эффект',
-    nameEn: 'Wet Look Effect',
-    descriptionRu: 'Стрелочки-лучики, как после купания, — модный эффект влажных ресниц.',
-    durationMin: 150,
-    price: null,
-    priceMax: null,
-    image: IMG.hero,
-    sortOrder: 60,
-    isAddon: false,
-  },
-  {
-    slug: 'brown-lashes',
-    nameRu: 'Коричневые ресницы',
-    nameKy: 'Күрөң кирпиктер',
-    nameEn: 'Brown Lashes',
-    descriptionRu: 'Мягкий натуральный оттенок для светлых глаз и нежного дневного образа.',
-    durationMin: 150,
-    price: null,
-    priceMax: null,
-    image: IMG.lash,
-    sortOrder: 70,
-    isAddon: false,
   },
   {
     slug: 'removal',

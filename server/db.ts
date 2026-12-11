@@ -85,6 +85,16 @@ const SCHEMA: string[] = [
   )`,
   `CREATE INDEX IF NOT EXISTS bookings_starts_idx ON bookings (starts_at)`,
   `CREATE TABLE IF NOT EXISTS meta (key text PRIMARY KEY, value text)`,
+  // Заблокированное время (перерыв, личные дела): в эти часы онлайн-запись невозможна
+  `CREATE TABLE IF NOT EXISTS time_blocks (
+    id serial PRIMARY KEY,
+    starts_at timestamptz NOT NULL,
+    ends_at timestamptz NOT NULL,
+    note text,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    CHECK (ends_at > starts_at)
+  )`,
+  `CREATE INDEX IF NOT EXISTS time_blocks_starts_idx ON time_blocks (starts_at)`,
   // Доплаты (LED, снятие чужого наращивания): отдельный признак и нулевая длительность
   `ALTER TABLE services ADD COLUMN IF NOT EXISTS is_addon boolean NOT NULL DEFAULT false`,
   `DO $$ BEGIN
@@ -125,6 +135,30 @@ async function initSchema(run: QueryFn): Promise<void> {
     }
   }
   await migrateCatalogV2(run);
+  await migrateCatalogV3(run);
+}
+
+/**
+ * Каталог по списку студии: Классика, 2D–3D, 4D–5D, LED, ламинирование ресниц и бровей, снятие.
+ * 2D и 3D объединяются в одну услугу «2D–3D»; «Мокрый эффект» и «Коричневые ресницы»
+ * скрываются (если владелец не задавал им цену) — их можно вернуть в панели.
+ */
+async function migrateCatalogV3(run: QueryFn): Promise<void> {
+  const claimed = await run(
+    `INSERT INTO meta (key, value) VALUES ('catalog_v3', now()::text) ON CONFLICT (key) DO NOTHING RETURNING key`
+  );
+  if (claimed.length === 0) return;
+  const has3d = await run(`SELECT id FROM services WHERE slug = 'volume-3d' AND active`);
+  if (has3d.length > 0) {
+    await run(
+      `UPDATE services SET name_ru = 'Объём 2D–3D', name_ky = '2D–3D көлөм', name_en = '2D–3D Volume',
+         description_ru = 'Лёгкий или более густой объём — мягкая выразительность без утяжеления.',
+         duration_min = GREATEST(duration_min, 150)
+       WHERE slug = 'volume-2d' AND name_ru = 'Двойной объём 2D'`
+    );
+    await run(`UPDATE services SET active = false WHERE slug = 'volume-3d' AND name_ru = 'Тройной объём 3D'`);
+  }
+  await run(`UPDATE services SET active = false WHERE slug IN ('wet-effect', 'brown-lashes') AND price IS NULL`);
 }
 
 /**

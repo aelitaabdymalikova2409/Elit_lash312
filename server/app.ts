@@ -6,13 +6,14 @@ import {
   getBooking,
   getSettings,
   insertBooking,
+  listBlocks,
   listBookings,
   listOverrides,
   listServices,
   mapService,
   servicesByIds,
 } from './repo.js';
-import { slotsForDay, slotsForMonth, sanitizeWeekly } from '../shared/schedule.js';
+import { slotsForDay, slotsForMonth, sanitizeWeekly, workingHoursFor } from '../shared/schedule.js';
 import {
   addDays,
   dayStartMs,
@@ -24,7 +25,7 @@ import {
   studioToMs,
   todayKey,
 } from '../shared/time.js';
-import type { BookedService, BookingStatus, DayOverride, Service } from '../shared/types.js';
+import type { BookedService, BookingStatus, DayOverride, DayStatus, Service } from '../shared/types.js';
 import { BOOKING_STATUSES } from '../shared/types.js';
 
 const DAY_MS = 86_400_000;
@@ -145,13 +146,22 @@ async function getAvailability(url: URL, nowMs: number): Promise<Response> {
   const days = daysInMonth(month);
   const ctx = await loadScheduleContext(days[0], days[days.length - 1]);
   const slots = slotsForMonth(month, { ...ctx, durationMin, nowMs });
-  return json({
-    month,
-    durationMin,
-    today: todayKey(nowMs),
-    horizonEnd: addDays(todayKey(nowMs), ctx.settings.horizonDays),
-    days: slots,
-  });
+  const today = todayKey(nowMs);
+  const horizonEnd = addDays(today, ctx.settings.horizonDays);
+  const dayStatus: Record<string, DayStatus> = {};
+  for (const day of days) {
+    dayStatus[day] =
+      day < today
+        ? 'past'
+        : day > horizonEnd
+          ? 'beyond'
+          : !workingHoursFor(day, ctx.settings, ctx.overrides)
+            ? 'off'
+            : slots[day].length === 0
+              ? 'full'
+              : 'open';
+  }
+  return json({ month, durationMin, today, horizonEnd, days: slots, dayStatus });
 }
 
 async function createBooking(request: Request, nowMs: number, asAdmin: boolean): Promise<Response> {
@@ -278,7 +288,8 @@ function rangeFromQuery(url: URL): { fromMs: number; toMs: number } {
 
 async function adminBookings(url: URL): Promise<Response> {
   const { fromMs, toMs } = rangeFromQuery(url);
-  return json({ bookings: await listBookings(fromMs, toMs) });
+  const [bookings, blocks] = await Promise.all([listBookings(fromMs, toMs), listBlocks(fromMs, toMs)]);
+  return json({ bookings, blocks });
 }
 
 async function adminUpdateBooking(request: Request, url: URL): Promise<Response> {
@@ -317,6 +328,8 @@ async function adminUpdateBooking(request: Request, url: URL): Promise<Response>
     const settings = await getSettings();
     const duration = current.endMs - current.startMs;
     const startMs = studioToMs(body.date, body.time);
+    const blocked = await listBlocks(startMs, startMs + duration);
+    if (blocked.length > 0) throw new HttpError(409, 'Это время заблокировано в графике.', 'blocked');
     add('starts_at = to_timestamp(?::double precision / 1000)', startMs);
     add('ends_at = to_timestamp(?::double precision / 1000)', startMs + duration);
     add('block_end = to_timestamp(?::double precision / 1000)', startMs + duration + settings.bufferMin * 60_000);
@@ -445,11 +458,12 @@ async function adminDeleteService(url: URL): Promise<Response> {
 
 async function adminSchedule(nowMs: number): Promise<Response> {
   const today = todayKey(nowMs);
-  const [settings, overrides] = await Promise.all([
+  const [settings, overrides, blocks] = await Promise.all([
     getSettings(),
     listOverrides(addDays(today, -1), addDays(today, 400)),
+    listBlocks(dayStartMs(today), dayStartMs(addDays(today, 400))),
   ]);
-  return json({ settings, overrides });
+  return json({ settings, overrides, blocks });
 }
 
 async function adminUpdateSettings(request: Request): Promise<Response> {
@@ -494,6 +508,46 @@ async function adminPutOverride(request: Request): Promise<Response> {
   );
   const override: DayOverride = { day, closed, start, end, note };
   return json({ override });
+}
+
+async function adminCreateBlock(request: Request): Promise<Response> {
+  const body = await readBody(request);
+  const { date, start, end } = body;
+  if (!isDateKey(date) || !isTimeStr(start) || !isTimeStr(end) || hmToMin(end) <= hmToMin(start)) {
+    throw new HttpError(400, 'Укажите дату и время: окончание позже начала.');
+  }
+  const startMs = studioToMs(date, start);
+  const endMs = studioToMs(date, end);
+  const clash = await q(
+    `SELECT client_name, (extract(epoch from starts_at) * 1000)::bigint AS s FROM bookings
+     WHERE status IN ('new','confirmed')
+       AND starts_at < to_timestamp($2::double precision / 1000)
+       AND block_end > to_timestamp($1::double precision / 1000)
+     ORDER BY starts_at LIMIT 1`,
+    [startMs, endMs]
+  );
+  if (clash[0]) {
+    throw new HttpError(
+      409,
+      `На это время есть запись (${clash[0].client_name}) — сначала перенесите или отмените её.`,
+      'has_booking'
+    );
+  }
+  const note = cleanText(body.note, 200) || null;
+  const rows = await q(
+    `INSERT INTO time_blocks (starts_at, ends_at, note)
+     VALUES (to_timestamp($1::double precision / 1000), to_timestamp($2::double precision / 1000), $3)
+     RETURNING id`,
+    [startMs, endMs, note]
+  );
+  return json({ block: { id: Number(rows[0].id), startMs, endMs, note } }, 201);
+}
+
+async function adminDeleteBlock(url: URL): Promise<Response> {
+  const id = Number(url.searchParams.get('id'));
+  if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'Неверная блокировка.');
+  await q(`DELETE FROM time_blocks WHERE id = $1`, [id]);
+  return json({ ok: true });
 }
 
 async function adminDeleteOverride(url: URL): Promise<Response> {
@@ -564,6 +618,10 @@ export async function handle(request: Request, nowMs: number = Date.now()): Prom
           return await adminPutOverride(request);
         case 'DELETE admin-override':
           return await adminDeleteOverride(url);
+        case 'POST admin-block':
+          return await adminCreateBlock(request);
+        case 'DELETE admin-block':
+          return await adminDeleteBlock(url);
       }
     }
     return json({ error: 'Не найдено.' }, 404);

@@ -9,7 +9,7 @@ export interface DayMeta {
   /** короткая подпись под числом (например, количество записей) */
   badge?: string;
   /** акцент (например, закрытый день в админке) */
-  tone?: 'default' | 'muted' | 'closed' | 'attention';
+  tone?: 'default' | 'muted' | 'closed' | 'attention' | 'full';
 }
 
 interface MonthCalendarProps {
@@ -105,10 +105,14 @@ export function MonthCalendar({
                 'relative aspect-square min-h-[42px] rounded-xl flex flex-col items-center justify-center text-sm sm:text-base tabular-nums transition-all duration-200',
                 isSelected
                   ? 'bg-espresso text-porcelain shadow-[0_8px_20px_-8px_rgba(42,33,28,0.6)]'
-                  : meta.disabled
-                    ? 'text-taupe/35 cursor-not-allowed'
-                    : tone === 'closed'
-                      ? 'bg-[repeating-linear-gradient(135deg,#EFE6DD,#EFE6DD_4px,#F5EFE8_4px,#F5EFE8_8px)] text-taupe hover:ring-1 hover:ring-gold/50'
+                  : tone === 'closed'
+                    ? `bg-[repeating-linear-gradient(135deg,#EFE6DD,#EFE6DD_4px,#F5EFE8_4px,#F5EFE8_8px)] text-taupe ${
+                        meta.disabled ? 'cursor-not-allowed opacity-80' : 'hover:ring-1 hover:ring-gold/50'
+                      }`
+                    : tone === 'full'
+                      ? 'bg-powder/60 text-taupe/60 line-through decoration-gold/60 cursor-not-allowed'
+                    : meta.disabled
+                      ? 'text-taupe/35 cursor-not-allowed'
                       : tone === 'muted'
                         ? 'bg-porcelain text-taupe hover:ring-1 hover:ring-gold/50'
                         : tone === 'attention'

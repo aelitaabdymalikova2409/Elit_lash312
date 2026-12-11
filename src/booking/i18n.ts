@@ -90,6 +90,9 @@ export interface BookingStrings {
   addonsHint: string;
   addonTag: string;
   needMain: string;
+  legendFree: string;
+  legendFull: string;
+  legendOff: string;
 }
 
 const ru: BookingStrings = {
@@ -125,8 +128,8 @@ const ru: BookingStrings = {
   afternoon: 'День',
   evening: 'Вечер',
   formTitle: 'Ваши данные',
-  nameLabel: 'Имя',
-  namePlaceholder: 'Как к вам обращаться',
+  nameLabel: 'Имя и фамилия',
+  namePlaceholder: 'Например: Айпери Асанова',
   phoneLabel: 'Номер телефона',
   phonePlaceholder: '+996 555 123 456',
   commentLabel: 'Комментарий (необязательно)',
@@ -166,7 +169,7 @@ const ru: BookingStrings = {
     tooMany: 'На этот номер уже есть несколько активных записей. Напишите нам в WhatsApp.',
     network: 'Нет соединения с интернетом. Проверьте связь и попробуйте ещё раз.',
     noDb: 'Онлайн-запись временно недоступна. Запишитесь, пожалуйста, через WhatsApp.',
-    name: 'Укажите ваше имя.',
+    name: 'Укажите имя и фамилию.',
     phone: 'Укажите корректный номер телефона.',
     generic: 'Не удалось оформить запись. Попробуйте ещё раз или напишите нам в WhatsApp.',
     loadFailed: 'Не удалось загрузить данные.',
@@ -182,6 +185,9 @@ const ru: BookingStrings = {
   addonsHint: 'Доплата добавляется к выбранному наращиванию.',
   addonTag: 'доплата',
   needMain: 'Выберите основную услугу — доплата добавляется к ней.',
+  legendFree: 'есть время',
+  legendFull: 'всё занято',
+  legendOff: 'выходной',
 };
 
 const ky: BookingStrings = {
@@ -218,8 +224,8 @@ const ky: BookingStrings = {
   afternoon: 'Күндүз',
   evening: 'Кечинде',
   formTitle: 'Маалыматыңыз',
-  nameLabel: 'Атыңыз',
-  namePlaceholder: 'Сизге кантип кайрылалы',
+  nameLabel: 'Аты-жөнүңүз',
+  namePlaceholder: 'Мисалы: Айпери Асанова',
   phoneLabel: 'Телефон номуру',
   commentLabel: 'Комментарий (милдеттүү эмес)',
   commentPlaceholder: 'Процедура боюнча каалоолоруңуз',
@@ -258,7 +264,7 @@ const ky: BookingStrings = {
     tooMany: 'Бул номерге бир нече активдүү жазылуу бар. Бизге WhatsApp аркылуу жазыңыз.',
     network: 'Интернет байланышы жок. Текшерип, кайра аракет кылыңыз.',
     noDb: 'Онлайн жазылуу убактылуу иштебей турат. WhatsApp аркылуу жазылыңыз.',
-    name: 'Атыңызды жазыңыз.',
+    name: 'Аты-жөнүңүздү жазыңыз.',
     phone: 'Туура телефон номурун жазыңыз.',
     generic: 'Жазылуу катталган жок. Кайра аракет кылыңыз же WhatsApp аркылуу жазыңыз.',
     loadFailed: 'Маалымат жүктөлгөн жок.',
@@ -274,6 +280,9 @@ const ky: BookingStrings = {
   addonsHint: 'Кошумча акы тандалган өстүрүүгө кошулат.',
   addonTag: 'кошумча акы',
   needMain: 'Негизги кызматты тандаңыз — кошумча акы ага кошулат.',
+  legendFree: 'бош убакыт бар',
+  legendFull: 'баары ээленген',
+  legendOff: 'дем алыш',
 };
 
 const en: BookingStrings = {
@@ -310,8 +319,8 @@ const en: BookingStrings = {
   afternoon: 'Afternoon',
   evening: 'Evening',
   formTitle: 'Your details',
-  nameLabel: 'Name',
-  namePlaceholder: 'How should we call you',
+  nameLabel: 'Full name',
+  namePlaceholder: 'e.g. Aiperi Asanova',
   phoneLabel: 'Phone number',
   commentLabel: 'Comment (optional)',
   commentPlaceholder: 'Any wishes for the procedure',
@@ -350,7 +359,7 @@ const en: BookingStrings = {
     tooMany: 'This number already has several active bookings. Please message us on WhatsApp.',
     network: 'No internet connection. Please check and try again.',
     noDb: 'Online booking is temporarily unavailable. Please book via WhatsApp.',
-    name: 'Please enter your name.',
+    name: 'Please enter your full name.',
     phone: 'Please enter a valid phone number.',
     generic: 'Could not complete the booking. Please try again or message us on WhatsApp.',
     loadFailed: 'Could not load data.',
@@ -366,6 +375,9 @@ const en: BookingStrings = {
   addonsHint: 'Add-ons are added to the lash set you choose.',
   addonTag: 'add-on',
   needMain: 'Choose a main service — add-ons are added to it.',
+  legendFree: 'available',
+  legendFull: 'fully booked',
+  legendOff: 'day off',
 };
 
 export const BOOKING_STRINGS: Record<Language, BookingStrings> = { ru, ky, en };

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { CalendarDays, Menu, X } from 'lucide-react';
-import { buildWhatsAppLink } from '../data/studioData';
 import { Language, UiStrings } from '../data/translations';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { BOOKING_STRINGS } from '../booking/i18n';
@@ -16,13 +15,11 @@ interface HeaderProps {
 
 export function Header({
   studioName,
-  whatsappUrl,
   language,
   onLanguageChange,
   strings,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const bookingHref = buildWhatsAppLink(whatsappUrl, language);
 
   const navLinks = [
     { href: '#about', label: strings.nav.about },
@@ -103,7 +100,7 @@ export function Header({
               {link.label}
             </a>
           ))}
-          <div className="pt-2 space-y-2">
+          <div className="pt-2">
             <a
               href={onlineBookingHref()}
               onClick={(e) => {
@@ -114,15 +111,6 @@ export function Header({
             >
               <CalendarDays className="w-4 h-4" />
               {BOOKING_STRINGS[language].siteCta}
-            </a>
-            <a
-              href={bookingHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center justify-center w-full px-5 py-3 text-sm font-semibold text-[#2A211C] bg-[#EFE6DD] hover:bg-[#E8D5B7] rounded-lg transition-colors min-h-[44px]"
-            >
-              {strings.nav.bookOnlineWhatsapp}
             </a>
           </div>
         </div>
