@@ -86,6 +86,10 @@ export interface BookingStrings {
   currency: string;
   siteCta: string;
   siteServiceCta: string;
+  addonsTitle: string;
+  addonsHint: string;
+  addonTag: string;
+  needMain: string;
 }
 
 const ru: BookingStrings = {
@@ -174,6 +178,10 @@ const ru: BookingStrings = {
   currency: 'сом',
   siteCta: 'ОНЛАЙН ЗАПИСЬ',
   siteServiceCta: 'Записаться онлайн',
+  addonsTitle: 'Дополнительно',
+  addonsHint: 'Доплата добавляется к выбранному наращиванию.',
+  addonTag: 'доплата',
+  needMain: 'Выберите основную услугу — доплата добавляется к ней.',
 };
 
 const ky: BookingStrings = {
@@ -262,6 +270,10 @@ const ky: BookingStrings = {
   currency: 'сом',
   siteCta: 'ОНЛАЙН ЖАЗЫЛУУ',
   siteServiceCta: 'Онлайн жазылуу',
+  addonsTitle: 'Кошумча',
+  addonsHint: 'Кошумча акы тандалган өстүрүүгө кошулат.',
+  addonTag: 'кошумча акы',
+  needMain: 'Негизги кызматты тандаңыз — кошумча акы ага кошулат.',
 };
 
 const en: BookingStrings = {
@@ -350,6 +362,10 @@ const en: BookingStrings = {
   currency: 'KGS',
   siteCta: 'BOOK ONLINE',
   siteServiceCta: 'Book online',
+  addonsTitle: 'Add-ons',
+  addonsHint: 'Add-ons are added to the lash set you choose.',
+  addonTag: 'add-on',
+  needMain: 'Choose a main service — add-ons are added to it.',
 };
 
 export const BOOKING_STRINGS: Record<Language, BookingStrings> = { ru, ky, en };

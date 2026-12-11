@@ -28,10 +28,11 @@ export function mapService(r: Row): Service {
     image: r.image ?? '',
     sortOrder: num(r.sort_order),
     active: Boolean(r.active),
+    isAddon: Boolean(r.is_addon),
   };
 }
 
-const SERVICE_COLS = `id, slug, name_ru, name_ky, name_en, description_ru, duration_min, price, price_max, image, sort_order, active`;
+const SERVICE_COLS = `id, slug, name_ru, name_ky, name_en, description_ru, duration_min, price, price_max, image, sort_order, active, is_addon`;
 
 export async function listServices(includeInactive: boolean): Promise<Service[]> {
   const rows = await q(

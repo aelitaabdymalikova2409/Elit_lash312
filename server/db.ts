@@ -35,7 +35,7 @@ const SCHEMA: string[] = [
     name_ky text NOT NULL DEFAULT '',
     name_en text NOT NULL DEFAULT '',
     description_ru text NOT NULL DEFAULT '',
-    duration_min integer NOT NULL CHECK (duration_min BETWEEN 5 AND 720),
+    duration_min integer NOT NULL CHECK (duration_min BETWEEN 0 AND 720),
     price integer CHECK (price IS NULL OR price >= 0),
     price_max integer CHECK (price_max IS NULL OR price_max >= 0),
     image text NOT NULL DEFAULT '',
@@ -84,6 +84,17 @@ const SCHEMA: string[] = [
     ) WHERE (status <> 'cancelled')
   )`,
   `CREATE INDEX IF NOT EXISTS bookings_starts_idx ON bookings (starts_at)`,
+  `CREATE TABLE IF NOT EXISTS meta (key text PRIMARY KEY, value text)`,
+  // Доплаты (LED, снятие чужого наращивания): отдельный признак и нулевая длительность
+  `ALTER TABLE services ADD COLUMN IF NOT EXISTS is_addon boolean NOT NULL DEFAULT false`,
+  `DO $$ BEGIN
+     IF EXISTS (SELECT 1 FROM pg_constraint
+                WHERE conname = 'services_duration_min_check'
+                  AND pg_get_constraintdef(oid) LIKE '%>= 5%') THEN
+       ALTER TABLE services DROP CONSTRAINT services_duration_min_check;
+       ALTER TABLE services ADD CONSTRAINT services_duration_min_check CHECK (duration_min BETWEEN 0 AND 720);
+     END IF;
+   END $$`,
   `CREATE INDEX IF NOT EXISTS bookings_phone_idx ON bookings (client_phone)`,
 ];
 
@@ -107,12 +118,46 @@ async function initSchema(run: QueryFn): Promise<void> {
   if (Number(existing[0]?.n ?? 0) === 0) {
     for (const s of SEED_SERVICES) {
       await run(
-        `INSERT INTO services (slug, name_ru, name_ky, name_en, description_ru, duration_min, price, price_max, image, sort_order)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (slug) DO NOTHING`,
-        [s.slug, s.nameRu, s.nameKy, s.nameEn, s.descriptionRu, s.durationMin, s.price, s.priceMax, s.image, s.sortOrder]
+        `INSERT INTO services (slug, name_ru, name_ky, name_en, description_ru, duration_min, price, price_max, image, sort_order, is_addon)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT (slug) DO NOTHING`,
+        [s.slug, s.nameRu, s.nameKy, s.nameEn, s.descriptionRu, s.durationMin, s.price, s.priceMax, s.image, s.sortOrder, s.isAddon]
       );
     }
   }
+  await migrateCatalogV2(run);
+}
+
+/**
+ * Прайс от 11.12.2026: классика 1600, 2D–3D 1800, 4D–5D 2000,
+ * LED и снятие чужого наращивания — доплата +200.
+ * Применяется один раз и меняет только значения, которые остались
+ * такими, как в первоначальном каталоге (ручные правки владельца не затрагиваются).
+ */
+async function migrateCatalogV2(run: QueryFn): Promise<void> {
+  const claimed = await run(
+    `INSERT INTO meta (key, value) VALUES ('catalog_v2', now()::text) ON CONFLICT (key) DO NOTHING RETURNING key`
+  );
+  if (claimed.length === 0) return;
+  await run(`UPDATE services SET price = 1600 WHERE slug = 'classic' AND price = 1800`);
+  await run(`UPDATE services SET price = 1800 WHERE slug = 'volume-2d' AND price = 2100`);
+  await run(`UPDATE services SET price = 1800 WHERE slug = 'volume-3d' AND price = 2400`);
+  await run(
+    `UPDATE services SET price = 2000, price_max = NULL
+     WHERE slug = 'volume-4d-5d' AND price = 2700 AND price_max = 3000`
+  );
+  await run(
+    `UPDATE services SET name_ru = 'LED-наращивание', name_ky = 'LED-өстүрүү', name_en = 'LED Extensions',
+       description_ru = 'Доплата к любому наращиванию: клей мгновенно застывает под холодным LED-лучом — без покраснений и испарений, стойкость до 8 недель.',
+       price = 200, price_max = NULL, duration_min = 0, is_addon = true
+     WHERE slug = 'led' AND price = 2500 AND price_max = 3200`
+  );
+  await run(
+    `UPDATE services SET name_ru = 'Снятие чужого наращивания', name_ky = 'Башка чебердин кирпигин алуу',
+       name_en = 'Removal of another artist''s extensions',
+       description_ru = 'Если ресницы наращивал другой мастер — бережно снимем их перед новым наращиванием. Доплата к процедуре.',
+       price = 200, is_addon = true
+     WHERE slug = 'removal' AND price = 400`
+  );
 }
 
 export async function q(text: string, params: unknown[] = []): Promise<Row[]> {

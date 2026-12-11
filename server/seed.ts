@@ -1,4 +1,5 @@
-// Начальный каталог услуг. Цены взяты из действующего прайса сайта (src/data/studioData.ts).
+// Начальный каталог услуг. Цены — по прайсу студии от 11.12.2026 (как в src/data/studioData.ts).
+// LED и снятие чужого наращивания — доплаты (+200 сом) к основной услуге.
 // Для «Мокрого эффекта» и «Коричневых ресниц» цены на сайте нет — они создаются
 // без цены («уточняется»), владелец указывает её в панели администратора.
 // Продолжительность — в пределах указанной на сайте (1,5–2,5 ч для наращивания);
@@ -22,6 +23,7 @@ export interface SeedService {
   priceMax: number | null;
   image: string;
   sortOrder: number;
+  isAddon: boolean;
 }
 
 export const SEED_SERVICES: SeedService[] = [
@@ -36,6 +38,7 @@ export const SEED_SERVICES: SeedService[] = [
     priceMax: null,
     image: IMG.lash,
     sortOrder: 10,
+    isAddon: false,
   },
   {
     slug: 'volume-2d',
@@ -48,6 +51,7 @@ export const SEED_SERVICES: SeedService[] = [
     priceMax: null,
     image: IMG.lash,
     sortOrder: 20,
+    isAddon: false,
   },
   {
     slug: 'volume-3d',
@@ -60,6 +64,7 @@ export const SEED_SERVICES: SeedService[] = [
     priceMax: null,
     image: IMG.lash,
     sortOrder: 30,
+    isAddon: false,
   },
   {
     slug: 'volume-4d-5d',
@@ -68,22 +73,24 @@ export const SEED_SERVICES: SeedService[] = [
     nameEn: '4D–5D Volume',
     descriptionRu: 'Максимально насыщенный, эффектный объём для яркого образа.',
     durationMin: 150,
-    price: 2700,
-    priceMax: 3000,
+    price: 2000,
+    priceMax: null,
     image: IMG.lash,
     sortOrder: 40,
+    isAddon: false,
   },
   {
     slug: 'led',
     nameRu: 'LED-наращивание',
-    nameKy: 'LED-кирпик өстүрүү',
-    nameEn: 'LED Lash Extensions',
-    descriptionRu: 'Мгновенная полимеризация клея холодным LED-лучом: без покраснений и испарений, стойкость до 8 недель.',
-    durationMin: 120,
-    price: 2500,
-    priceMax: 3200,
+    nameKy: 'LED-өстүрүү',
+    nameEn: 'LED Extensions',
+    descriptionRu: 'Доплата к любому наращиванию: клей мгновенно застывает под холодным LED-лучом — без покраснений и испарений, стойкость до 8 недель.',
+    durationMin: 0,
+    price: 200,
+    priceMax: null,
     image: IMG.lash,
     sortOrder: 50,
+    isAddon: true,
   },
   {
     slug: 'wet-effect',
@@ -96,6 +103,7 @@ export const SEED_SERVICES: SeedService[] = [
     priceMax: null,
     image: IMG.hero,
     sortOrder: 60,
+    isAddon: false,
   },
   {
     slug: 'brown-lashes',
@@ -108,18 +116,20 @@ export const SEED_SERVICES: SeedService[] = [
     priceMax: null,
     image: IMG.lash,
     sortOrder: 70,
+    isAddon: false,
   },
   {
     slug: 'removal',
-    nameRu: 'Снятие ресниц',
-    nameKy: 'Кирпикти алуу',
-    nameEn: 'Lash Removal',
-    descriptionRu: 'Бережное снятие кремовым ремувером без повреждения натуральных ресниц.',
+    nameRu: 'Снятие чужого наращивания',
+    nameKy: 'Башка чебердин кирпигин алуу',
+    nameEn: "Removal of another artist's extensions",
+    descriptionRu: 'Если ресницы наращивал другой мастер — бережно снимем их перед новым наращиванием. Доплата к процедуре.',
     durationMin: 20,
-    price: 400,
+    price: 200,
     priceMax: null,
     image: IMG.care,
     sortOrder: 80,
+    isAddon: true,
   },
   {
     slug: 'lash-lamination',
@@ -132,6 +142,7 @@ export const SEED_SERVICES: SeedService[] = [
     priceMax: null,
     image: IMG.brow,
     sortOrder: 90,
+    isAddon: false,
   },
   {
     slug: 'brow-lamination',
@@ -144,5 +155,6 @@ export const SEED_SERVICES: SeedService[] = [
     priceMax: null,
     image: IMG.brow,
     sortOrder: 100,
+    isAddon: false,
   },
 ];

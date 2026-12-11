@@ -50,6 +50,8 @@ function errorText(err: unknown, t: BookingStrings): string {
         return t.errors.name;
       case 'phone':
         return t.errors.phone;
+      case 'need_main':
+        return t.needMain;
     }
   }
   return t.errors.generic;
@@ -220,7 +222,8 @@ export function BookingPage() {
     window.requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
 
-  const canNext = step === 1 ? selected.length > 0 : step === 2 ? Boolean(date && time) : false;
+  const hasMain = selected.some((s) => !s.isAddon);
+  const canNext = step === 1 ? hasMain : step === 2 ? Boolean(date && time) : false;
 
   // ── Отправка ──
   const submit = async (e: FormEvent) => {
@@ -292,6 +295,66 @@ export function BookingPage() {
     setTime(null);
     setComment('');
     goTo(1);
+  };
+
+  const renderCard = (s: Service) => {
+    const on = selectedIds.includes(s.id);
+    return (
+      <button
+        key={s.id}
+        type="button"
+        onClick={() => toggleService(s.id)}
+        aria-pressed={on}
+        className={`group text-left flex gap-4 p-3 pr-4 rounded-2xl border transition-all duration-200 ${
+          on
+            ? 'bg-porcelain border-espresso shadow-[0_14px_30px_-18px_rgba(42,33,28,0.55)]'
+            : 'bg-porcelain border-gold/20 hover:border-gold/60 hover:-translate-y-0.5'
+        }`}
+      >
+        <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-powder">
+          <ResilientImage
+            src={s.image}
+            alt={serviceName(s, language)}
+            fallbackTitle=""
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        </div>
+        <div className="flex-1 min-w-0 flex flex-col justify-between py-1">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-display text-xl font-semibold leading-tight text-espresso">
+              {serviceName(s, language)}
+            </h3>
+            <span
+              className={`mt-0.5 w-6 h-6 shrink-0 rounded-full border flex items-center justify-center transition-colors ${
+                on ? 'bg-espresso border-espresso text-porcelain' : 'border-gold/50 text-transparent'
+              }`}
+              aria-hidden="true"
+            >
+              <Check className="w-3.5 h-3.5" />
+            </span>
+          </div>
+          <div className="flex items-end justify-between gap-2 mt-2">
+            <span className="inline-flex items-center gap-1.5 text-xs text-taupe whitespace-nowrap">
+              {s.durationMin > 0 ? (
+                <>
+                  <Clock className="w-3.5 h-3.5 text-gold" />
+                  {formatDuration(s.durationMin, language)}
+                </>
+              ) : (
+                t.addonTag
+              )}
+            </span>
+            <span
+              className={`text-sm font-semibold tabular-nums text-right ${
+                s.price === null ? 'text-taupe font-medium' : 'text-gold-deep'
+              }`}
+            >
+              {servicePriceLabel(s, language)}
+            </span>
+          </div>
+        </div>
+      </button>
+    );
   };
 
   // ── Разметка ──
@@ -372,60 +435,21 @@ export function BookingPage() {
                         ))}
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {services.map((s) => {
-                          const on = selectedIds.includes(s.id);
-                          return (
-                            <button
-                              key={s.id}
-                              type="button"
-                              onClick={() => toggleService(s.id)}
-                              aria-pressed={on}
-                              className={`group text-left flex gap-4 p-3 pr-4 rounded-2xl border transition-all duration-200 ${
-                                on
-                                  ? 'bg-porcelain border-espresso shadow-[0_14px_30px_-18px_rgba(42,33,28,0.55)]'
-                                  : 'bg-porcelain border-gold/20 hover:border-gold/60 hover:-translate-y-0.5'
-                              }`}
-                            >
-                              <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-powder">
-                                <ResilientImage
-                                  src={s.image}
-                                  alt={serviceName(s, language)}
-                                  fallbackTitle=""
-                                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                />
-                              </div>
-                              <div className="flex-1 min-w-0 flex flex-col justify-between py-1">
-                                <div className="flex items-start justify-between gap-2">
-                                  <h3 className="font-display text-xl font-semibold leading-tight text-espresso">
-                                    {serviceName(s, language)}
-                                  </h3>
-                                  <span
-                                    className={`mt-0.5 w-6 h-6 shrink-0 rounded-full border flex items-center justify-center transition-colors ${
-                                      on ? 'bg-espresso border-espresso text-porcelain' : 'border-gold/50 text-transparent'
-                                    }`}
-                                    aria-hidden="true"
-                                  >
-                                    <Check className="w-3.5 h-3.5" />
-                                  </span>
-                                </div>
-                                <div className="flex items-end justify-between gap-2 mt-2">
-                                  <span className="inline-flex items-center gap-1.5 text-xs text-taupe whitespace-nowrap">
-                                    <Clock className="w-3.5 h-3.5 text-gold" />
-                                    {formatDuration(s.durationMin, language)}
-                                  </span>
-                                  <span
-                                    className={`text-sm font-semibold tabular-nums text-right ${
-                                      s.price === null ? 'text-taupe font-medium' : 'text-gold-deep'
-                                    }`}
-                                  >
-                                    {servicePriceLabel(s, language)}
-                                  </span>
-                                </div>
-                              </div>
-                            </button>
-                          );
-                        })}
+                      <div className="space-y-8">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          {services.filter((s) => !s.isAddon).map(renderCard)}
+                        </div>
+                        {services.some((s) => s.isAddon) && (
+                          <div>
+                            <div className="mb-3">
+                              <h3 className="font-display text-xl sm:text-2xl font-medium">{t.addonsTitle}</h3>
+                              <p className="text-sm text-taupe">{t.addonsHint}</p>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              {services.filter((s) => s.isAddon).map(renderCard)}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
                   </motion.section>
@@ -711,6 +735,9 @@ export function BookingPage() {
             {step !== 'done' && (
               <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 space-y-4">
                 {summary}
+                {step === 1 && selected.length > 0 && !hasMain && (
+                  <p className="text-xs text-taupe px-1">{t.needMain}</p>
+                )}
                 <NavButtons t={t} step={step} canNext={canNext} onBack={() => step !== 1 && goTo((step - 1) as Step)} onNext={() => canNext && goTo((step + 1) as Step)} />
                 <a
                   href={contactLink}
@@ -742,6 +769,8 @@ export function BookingPage() {
               <div className="flex-1 min-w-0">
                 {selected.length === 0 ? (
                   <div className="text-xs text-taupe">{t.emptySummary}</div>
+                ) : !hasMain ? (
+                  <div className="text-xs text-taupe">{t.needMain}</div>
                 ) : (
                   <>
                     <div className="text-sm font-semibold tabular-nums truncate">{totalPriceLabel(selected, language)}</div>

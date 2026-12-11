@@ -41,6 +41,8 @@ export interface Service {
   image: string;
   sortOrder: number;
   active: boolean;
+  /** Доплата: добавляется к основной услуге и не бронируется отдельно */
+  isAddon: boolean;
 }
 
 export interface BookedService {
@@ -49,6 +51,7 @@ export interface BookedService {
   durationMin: number;
   price: number | null;
   priceMax: number | null;
+  isAddon?: boolean;
 }
 
 export interface Booking {

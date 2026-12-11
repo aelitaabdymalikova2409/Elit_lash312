@@ -17,6 +17,7 @@ const EMPTY: ServiceInput = {
   image: '',
   sortOrder: 200,
   active: true,
+  isAddon: false,
 };
 
 export function ServicesTab({ onAuthError }: { onAuthError: () => void }) {
@@ -93,12 +94,15 @@ export function ServicesTab({ onAuthError }: { onAuthError: () => void }) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold truncate">
-                    {s.nameRu} {!s.active && <span className="text-xs font-normal text-taupe">(скрыта)</span>}
+                    {s.nameRu} {s.isAddon && <span className="text-xs font-normal text-gold-deep">· доплата</span>}{' '}
+                    {!s.active && <span className="text-xs font-normal text-taupe">(скрыта)</span>}
                   </div>
                   <div className="text-sm text-taupe flex flex-wrap gap-x-3">
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-gold" /> {formatDuration(s.durationMin, 'ru')}
-                    </span>
+                    {s.durationMin > 0 && (
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-gold" /> {formatDuration(s.durationMin, 'ru')}
+                      </span>
+                    )}
                     <span className={s.price === null ? 'text-[#7A5524] font-medium' : 'text-gold-deep font-semibold'}>
                       {servicePriceLabel(s, 'ru')}
                     </span>
@@ -202,7 +206,7 @@ function ServiceEditor({
         <Field label="Продолжительность, мин">
           <input
             type="number"
-            min={5}
+            min={0}
             max={720}
             step={5}
             value={f.durationMin}
@@ -227,6 +231,18 @@ function ServiceEditor({
         <Field label="Порядок в списке">
           <input type="number" value={f.sortOrder} onChange={(e) => set('sortOrder', Number(e.target.value))} className={inputCls} />
         </Field>
+        <label className="sm:col-span-2 flex items-start gap-2.5 cursor-pointer text-sm">
+          <input
+            type="checkbox"
+            checked={f.isAddon}
+            onChange={(e) => set('isAddon', e.target.checked)}
+            className="mt-0.5 w-5 h-5 accent-[#2A211C]"
+          />
+          <span>
+            Доплата к основной услуге (показывается как «+цена», отдельно не бронируется; например LED или снятие чужого
+            наращивания)
+          </span>
+        </label>
         <div className="flex items-end">
           <button
             type="button"

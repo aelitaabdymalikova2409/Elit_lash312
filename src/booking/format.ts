@@ -15,8 +15,12 @@ function fromPrice(n: number, lang: Language): string {
   return `${BOOKING_STRINGS[lang].priceFrom} ${formatMoney(n, lang)}`;
 }
 
-export function servicePriceLabel(s: Pick<Service, 'price' | 'priceMax'>, lang: Language): string {
+export function servicePriceLabel(
+  s: Pick<Service, 'price' | 'priceMax'> & { isAddon?: boolean },
+  lang: Language
+): string {
   if (s.price === null) return BOOKING_STRINGS[lang].priceOnRequest;
+  if (s.isAddon) return `+${formatMoney(s.price, lang)}`;
   if (s.priceMax !== null && s.priceMax > s.price) {
     return `${formatMoney(s.price, lang).replace(` ${BOOKING_STRINGS[lang].currency}`, '')} – ${formatMoney(s.priceMax, lang)}`;
   }

@@ -97,6 +97,7 @@ function summarize(services: Service[]) {
     durationMin: s.durationMin,
     price: s.price,
     priceMax: s.priceMax,
+    isAddon: s.isAddon,
   }));
   const durationMin = services.reduce((sum, s) => sum + s.durationMin, 0);
   const priceIncomplete = services.some((s) => s.price === null);
@@ -112,6 +113,12 @@ async function loadScheduleContext(fromDay: string, toDay: string, excludeId?: n
   const [settings, overrides] = await Promise.all([getSettings(), listOverrides(fromDay, toDay)]);
   const busy = await busyBetween(dayStartMs(fromDay) - DAY_MS, dayStartMs(toDay) + 2 * DAY_MS, excludeId);
   return { settings, overrides: new Map(overrides.map((o) => [o.day, o])), busy };
+}
+
+function requireMainService(services: Service[]): void {
+  if (!services.some((s) => !s.isAddon)) {
+    throw new HttpError(400, 'Доплату нужно выбрать вместе с основной услугой.', 'need_main');
+  }
 }
 
 function conflict(): HttpError {
@@ -132,6 +139,7 @@ async function getAvailability(url: URL, nowMs: number): Promise<Response> {
   const services = await servicesByIds(ids);
   const active = services.filter((s) => s.active);
   if (active.length === 0) throw new HttpError(400, 'Выберите хотя бы одну услугу.');
+  requireMainService(active);
   const { durationMin } = summarize(active);
 
   const days = daysInMonth(month);
@@ -169,6 +177,7 @@ async function createBooking(request: Request, nowMs: number, asAdmin: boolean):
   if (services.length === 0 || services.length !== ids.length) {
     throw new HttpError(400, 'Выберите услугу из списка.');
   }
+  requireMainService(services);
   const sum = summarize(services);
 
   const ctx = await loadScheduleContext(date, date);
@@ -367,9 +376,11 @@ async function adminClients(): Promise<Response> {
 function parseServiceInput(body: Record<string, unknown>) {
   const nameRu = cleanText(body.nameRu, 120);
   if (nameRu.length < 2) throw new HttpError(400, 'Укажите название услуги.');
+  const isAddon = Boolean(body.isAddon);
   const durationMin = Number(body.durationMin);
-  if (!Number.isInteger(durationMin) || durationMin < 5 || durationMin > 720) {
-    throw new HttpError(400, 'Продолжительность — от 5 до 720 минут.');
+  const minDuration = isAddon ? 0 : 5;
+  if (!Number.isInteger(durationMin) || durationMin < minDuration || durationMin > 720) {
+    throw new HttpError(400, `Продолжительность — от ${minDuration} до 720 минут.`);
   }
   const priceOrNull = (v: unknown, label: string): number | null => {
     if (v === null || v === undefined || v === '') return null;
@@ -395,17 +406,18 @@ function parseServiceInput(body: Record<string, unknown>) {
     image,
     sortOrder,
     active: body.active === undefined ? true : Boolean(body.active),
+    isAddon,
   };
 }
 
-const SERVICE_RETURNING = `RETURNING id, slug, name_ru, name_ky, name_en, description_ru, duration_min, price, price_max, image, sort_order, active`;
+const SERVICE_RETURNING = `RETURNING id, slug, name_ru, name_ky, name_en, description_ru, duration_min, price, price_max, image, sort_order, active, is_addon`;
 
 async function adminCreateService(request: Request): Promise<Response> {
   const s = parseServiceInput(await readBody(request));
   const rows = await q(
-    `INSERT INTO services (name_ru, name_ky, name_en, description_ru, duration_min, price, price_max, image, sort_order, active)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ${SERVICE_RETURNING}`,
-    [s.nameRu, s.nameKy, s.nameEn, s.descriptionRu, s.durationMin, s.price, s.priceMax, s.image, s.sortOrder, s.active]
+    `INSERT INTO services (name_ru, name_ky, name_en, description_ru, duration_min, price, price_max, image, sort_order, active, is_addon)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ${SERVICE_RETURNING}`,
+    [s.nameRu, s.nameKy, s.nameEn, s.descriptionRu, s.durationMin, s.price, s.priceMax, s.image, s.sortOrder, s.active, s.isAddon]
   );
   return json({ service: mapService(rows[0]) }, 201);
 }
@@ -416,8 +428,8 @@ async function adminUpdateService(request: Request, url: URL): Promise<Response>
   const s = parseServiceInput(await readBody(request));
   const rows = await q(
     `UPDATE services SET name_ru=$1, name_ky=$2, name_en=$3, description_ru=$4, duration_min=$5,
-       price=$6, price_max=$7, image=$8, sort_order=$9, active=$10 WHERE id=$11 ${SERVICE_RETURNING}`,
-    [s.nameRu, s.nameKy, s.nameEn, s.descriptionRu, s.durationMin, s.price, s.priceMax, s.image, s.sortOrder, s.active, id]
+       price=$6, price_max=$7, image=$8, sort_order=$9, active=$10, is_addon=$11 WHERE id=$12 ${SERVICE_RETURNING}`,
+    [s.nameRu, s.nameKy, s.nameEn, s.descriptionRu, s.durationMin, s.price, s.priceMax, s.image, s.sortOrder, s.active, s.isAddon, id]
   );
   if (!rows[0]) throw new HttpError(404, 'Услуга не найдена.');
   return json({ service: mapService(rows[0]) });
