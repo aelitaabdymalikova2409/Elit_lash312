@@ -21,6 +21,7 @@ import {
 import { Language, UI_STRINGS } from './data/translations';
 import { Header } from './components/Header';
 import { WeatherTicker } from './components/WeatherTicker';
+import { WorkVideos } from './components/WorkVideos';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { ResilientImage } from './components/ResilientImage';
 import { BeforeAfterSlider } from './components/BeforeAfterSlider';
@@ -195,7 +196,7 @@ export default function App() {
                     <ResilientImage
                       src={config.about.image}
                       alt={config.contacts.studioName}
-                      className="w-full h-full lg:h-full object-cover"
+                      className="w-full h-full lg:h-full object-cover object-[center_25%]"
                       fallbackTitle={config.contacts.studioName}
                     />
                   </div>
@@ -431,6 +432,8 @@ export default function App() {
                   </figure>
                 ))}
               </div>
+
+              <WorkVideos language={language} />
             </div>
           </section>
 
@@ -604,7 +607,15 @@ export default function App() {
         <footer className="bg-[#F5EFE8] border-t border-[#B68D52]/20 py-10">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-1.5">
-              <div className="font-display text-2xl font-semibold text-[#2A211C]">
+              <div className="flex items-center gap-3 font-display text-2xl font-semibold text-[#2A211C]">
+                <img
+                  src="/src/assets/images/logo_elit_lash.png"
+                  alt=""
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  className="w-12 h-12 rounded-full"
+                />
                 {config.contacts.studioName}
               </div>
               <div className="text-xs text-[#6E5F55]">

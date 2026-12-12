@@ -35,8 +35,15 @@ export function Header({
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#top"
-          className="font-display text-2xl font-semibold tracking-tight text-[#2A211C] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B68D52]"
+          className="inline-flex items-center gap-2.5 font-display text-2xl font-semibold tracking-tight text-[#2A211C] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B68D52]"
         >
+          <img
+            src="/src/assets/images/logo_elit_lash.png"
+            alt=""
+            width={40}
+            height={40}
+            className="w-10 h-10 rounded-full shadow-[0_4px_12px_-6px_rgba(42,33,28,0.5)]"
+          />
           {studioName}
         </a>
 

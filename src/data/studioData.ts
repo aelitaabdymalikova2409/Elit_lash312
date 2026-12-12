@@ -86,7 +86,7 @@ const LANG_STORAGE_KEY = 'elit_lash_studio_lang_v1';
 
 const SHARED_IMAGES = {
   hero: '/src/assets/images/hero_lash_beauty_1796226401231.jpg',
-  about: '/src/assets/images/about_master_studio_1796226402683.jpg',
+  about: '/src/assets/images/about_aelita.jpg',
   lashExtensions: '/src/assets/images/service_lash_extensions_1796226402793.jpg',
   browLamination: '/src/assets/images/service_brow_lamination_1796226402926.jpg',
   sugaringCare: '/src/assets/images/service_sugaring_care_1796226403932.jpg',

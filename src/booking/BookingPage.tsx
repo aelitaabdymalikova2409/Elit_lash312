@@ -35,6 +35,9 @@ type Step = 1 | 2 | 3 | 'done';
 
 const STUDIO_WHATSAPP = '996550962404';
 
+// Фото мастера Аэлиты для карточки «Ваш мастер»
+const MASTER_PHOTO = '/src/assets/images/master_aelita.jpg';
+
 function errorText(err: unknown, t: BookingStrings): string {
   if (err instanceof ApiError) {
     switch (err.code) {
@@ -386,8 +389,15 @@ export function BookingPage() {
             <a
               href="/"
               onClick={(e) => onInternalLinkClick(e, '/')}
-              className="font-display text-xl sm:text-2xl font-semibold tracking-tight whitespace-nowrap"
+              className="inline-flex items-center gap-2 font-display text-xl sm:text-2xl font-semibold tracking-tight whitespace-nowrap"
             >
+              <img
+                src="/src/assets/images/logo_elit_lash.png"
+                alt=""
+                width={36}
+                height={36}
+                className="w-9 h-9 rounded-full"
+              />
               {config.contacts.studioName}
             </a>
             <LanguageSwitcher language={language} onChange={changeLanguage} variant="compact" />
@@ -408,7 +418,7 @@ export function BookingPage() {
           </div>
 
           {/* Мастер */}
-          <MasterCard t={t} image={config.about.image} />
+          <MasterCard t={t} image={MASTER_PHOTO} />
 
           <div ref={topRef} className="scroll-mt-24" />
 
