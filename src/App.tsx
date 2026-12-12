@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { MotionConfig, motion } from 'motion/react';
 import {
   ArrowUpRight,
+  CalendarDays,
   Clock,
   MapPin,
   Phone,
@@ -19,12 +20,25 @@ import {
 } from './data/studioData';
 import { Language, UI_STRINGS } from './data/translations';
 import { Header } from './components/Header';
+import { WeatherTicker } from './components/WeatherTicker';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { ResilientImage } from './components/ResilientImage';
 import { BeforeAfterSlider } from './components/BeforeAfterSlider';
 import { StudioMap } from './components/StudioMap';
 import { StudioEditorDrawer } from './components/StudioEditorDrawer';
 import { StudioChatWidget } from './components/StudioChatWidget';
+import { BOOKING_STRINGS } from './booking/i18n';
+import { bookingHref, onInternalLinkClick } from './booking/router';
+
+// Карточки услуг сайта -> услуги онлайн-записи (для предвыбора).
+// null — открыть запись без предвыбора; отсутствие ключа — запись через WhatsApp.
+const ONLINE_BOOKING_SLUG: Record<string, string | null> = {
+  'lash-extensions': null,
+  'led-lashes': 'led',
+  'lash-lamination': 'lash-lamination',
+  'brow-lamination': 'brow-lamination',
+  'lash-removal': 'removal',
+};
 
 type FilterOption = 'all' | ServiceCategory;
 
@@ -65,10 +79,12 @@ export default function App() {
       : config.services.filter((s) => s.category === serviceFilter);
 
   const generalWhatsApp = buildWhatsAppLink(config.contacts.whatsappUrl, language);
+  const bookingStrings = BOOKING_STRINGS[language];
 
   return (
     <MotionConfig reducedMotion="user">
       <div id="top" className="min-h-screen bg-[#FAF6F1] text-[#2A211C] flex flex-col">
+        <WeatherTicker language={language} />
         <Header
           studioName={config.contacts.studioName}
           whatsappUrl={config.contacts.whatsappUrl}
@@ -115,13 +131,13 @@ export default function App() {
 
                   <div className="flex flex-wrap items-center gap-4 pt-2">
                     <a
-                      href={generalWhatsApp}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-semibold text-[#2A211C] bg-[#FAF6F1] hover:bg-[#E8D5B7] rounded-xl transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAF6F1]"
+                      href={bookingHref()}
+                      onClick={(e) => onInternalLinkClick(e, bookingHref())}
+                      className="group inline-flex items-center justify-center gap-2.5 px-8 py-4 text-sm font-semibold tracking-[0.14em] text-[#2A211C] bg-[#FAF6F1] hover:bg-[#E8D5B7] rounded-xl transition-all duration-200 whitespace-nowrap shrink-0 min-h-[52px] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAF6F1]"
                     >
-                      {config.hero.ctaLabel}
-                      <ArrowUpRight className="w-4 h-4" />
+                      <CalendarDays className="w-4 h-4" />
+                      {bookingStrings.siteCta}
+                      <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </a>
 
                     <a
@@ -340,19 +356,32 @@ export default function App() {
                         </div>
 
                         <div className="pt-4 border-t border-[#B68D52]/15">
-                          <a
-                            href={buildWhatsAppLink(
-                              config.contacts.whatsappUrl,
-                              language,
-                              service.title
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center justify-center gap-2 w-full px-4 py-2.5 text-xs font-semibold text-[#2A211C] bg-[#EFE6DD] hover:bg-[#2A211C] hover:text-[#FFFDF9] rounded-xl transition-colors duration-200 whitespace-nowrap min-h-[42px]"
-                          >
-                            {strings.services.bookService}
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </a>
+                          {service.id in ONLINE_BOOKING_SLUG ? (
+                            <a
+                              href={bookingHref(ONLINE_BOOKING_SLUG[service.id] ?? undefined)}
+                              onClick={(e) =>
+                                onInternalLinkClick(e, bookingHref(ONLINE_BOOKING_SLUG[service.id] ?? undefined))
+                              }
+                              className="flex items-center justify-center gap-2 w-full px-4 py-2.5 text-xs font-semibold text-[#2A211C] bg-[#EFE6DD] hover:bg-[#2A211C] hover:text-[#FFFDF9] rounded-xl transition-colors duration-200 whitespace-nowrap min-h-[42px]"
+                            >
+                              <CalendarDays className="w-3.5 h-3.5" />
+                              {bookingStrings.siteServiceCta}
+                            </a>
+                          ) : (
+                            <a
+                              href={buildWhatsAppLink(
+                                config.contacts.whatsappUrl,
+                                language,
+                                service.title
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center justify-center gap-2 w-full px-4 py-2.5 text-xs font-semibold text-[#2A211C] bg-[#EFE6DD] hover:bg-[#2A211C] hover:text-[#FFFDF9] rounded-xl transition-colors duration-200 whitespace-nowrap min-h-[42px]"
+                            >
+                              {strings.services.bookService}
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </a>
+                          )}
                         </div>
                       </div>
                     </article>
@@ -456,9 +485,8 @@ export default function App() {
                   </h2>
                 </div>
                 <a
-                  href={generalWhatsApp}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={bookingHref()}
+                  onClick={(e) => onInternalLinkClick(e, bookingHref())}
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-[#2A211C] hover:text-[#96703B] underline underline-offset-4 whitespace-nowrap shrink-0"
                 >
                   {strings.reviews.bookVisit}
@@ -542,10 +570,18 @@ export default function App() {
 
                   <div className="pt-6 border-t border-[#B68D52]/15 space-y-3">
                     <a
+                      href={bookingHref()}
+                      onClick={(e) => onInternalLinkClick(e, bookingHref())}
+                      className="flex items-center justify-center gap-2 w-full px-6 py-3.5 text-sm font-semibold tracking-[0.12em] text-[#FFFDF9] bg-[#2A211C] hover:bg-[#96703B] rounded-xl transition-colors duration-200 whitespace-nowrap min-h-[46px]"
+                    >
+                      <CalendarDays className="w-4 h-4" />
+                      {bookingStrings.siteCta}
+                    </a>
+                    <a
                       href={generalWhatsApp}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 w-full px-6 py-3.5 text-sm font-semibold text-[#FFFDF9] bg-[#2A211C] hover:bg-[#96703B] rounded-xl transition-colors duration-200 whitespace-nowrap min-h-[46px]"
+                      className="flex items-center justify-center gap-2 w-full px-6 py-3.5 text-sm font-semibold text-[#2A211C] bg-[#EFE6DD] hover:bg-[#E8D5B7] rounded-xl transition-colors duration-200 whitespace-nowrap min-h-[46px]"
                     >
                       {strings.contacts.whatsappCta}
                       <ArrowUpRight className="w-4 h-4" />
@@ -614,6 +650,16 @@ export default function App() {
           onReset={() => setConfig(resetStudioConfig(language))}
           strings={strings.editor}
         />
+
+        {/* Плавающая кнопка онлайн-записи на телефоне */}
+        <a
+          href={bookingHref()}
+          onClick={(e) => onInternalLinkClick(e, bookingHref())}
+          className="sm:hidden fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 px-5 min-h-[52px] rounded-full bg-[#2A211C] text-[#FFFDF9] text-xs font-semibold tracking-[0.14em] shadow-[0_14px_30px_-12px_rgba(42,33,28,0.75)]"
+        >
+          <CalendarDays className="w-4 h-4" />
+          {bookingStrings.siteCta}
+        </a>
 
         <StudioChatWidget
           language={language}

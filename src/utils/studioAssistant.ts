@@ -234,7 +234,7 @@ export function generateStudioReply(
     if (asksLed) {
       const variants = ledLash?.variants?.map((v) => `${v.label} — ${v.price}`).join(', ');
       return {
-        text: `LED-кирпик өстүрүү — муздак коопсуз LED-нуру менен желимди 1–2 секундда катыруу технологиясы. Көздү ачыштырбайт, бууланбайт, процедурадан кийин дароо сууга тийгизүүгө болот жана 7–8 жумага чейин кармалат.\n\nБаасы: ${ledLash?.price || '2 500 сомдон'}${variants ? ` (${variants})` : ''}.`,
+        text: `LED-кирпик өстүрүү — муздак коопсуз LED-нуру менен желимди 1–2 секундда катыруу технологиясы. Көздү ачыштырбайт, бууланбайт, процедурадан кийин дароо сууга тийгизүүгө болот жана 7–8 жумага чейин кармалат.\n\nБаасы: ${ledLash?.price || 'өстүрүүгө +200 сом'}${variants ? ` (${variants})` : ''}.`,
         suggestions: ['Процедурадан кийинки кам көрүү', 'Кадимки өстүрүүнүн баалары', 'Онлайн жазылуу'],
       };
     }
@@ -271,7 +271,7 @@ export function generateStudioReply(
 
     if (asksRemoval) {
       return {
-        text: `Өстүрүлгөн кирпикти алуу (${removal?.price || '400 сом'}, ${removal?.duration || '20 мүн'}) жумшак крем-ремувер менен жасалат — ачыштырбайт жана өз кирпигиңизди жабыркатпайт.`,
+        text: `Башка чебердин кирпигин алуу (${removal?.price || '+200 сом'}, ${removal?.duration || '20 мүн'}) жумшак крем-ремувер менен жасалат — ачыштырбайт жана өз кирпигиңизди жабыркатпайт.`,
         suggestions: ['Жаңыдан кирпик өстүрүү', 'Кирпик ламинациясы', 'Дарек жана жазылуу'],
       };
     }
@@ -328,7 +328,7 @@ export function generateStudioReply(
     if (asksLed) {
       const variants = ledLash?.variants?.map((v) => `${v.label} — ${v.price}`).join(', ');
       return {
-        text: `LED Eyelash Extensions cure adhesive in 1–2 seconds using a safe cool LED beam. There are zero fumes or eye irritation, no 24-hour water restrictions, and retention lasts up to 7–8 weeks.\n\nPrice: ${ledLash?.price || 'from 2,500 KGS'}${variants ? ` (${variants})` : ''}.`,
+        text: `LED Eyelash Extensions cure adhesive in 1–2 seconds using a safe cool LED beam. There are zero fumes or eye irritation, no 24-hour water restrictions, and retention lasts up to 7–8 weeks.\n\nPrice: ${ledLash?.price || '+200 KGS to any set'}${variants ? ` (${variants})` : ''}.`,
         suggestions: ['Aftercare tips', 'Compare Classic–5D pricing', 'Address & booking'],
       };
     }
@@ -365,7 +365,7 @@ export function generateStudioReply(
 
     if (asksRemoval) {
       return {
-        text: `Lash Extension Removal (${removal?.price || '400 KGS'}, ${removal?.duration || '20 min'}) uses a gentle cream remover — zero stinging, pulling, or damage to your natural lashes.`,
+        text: `Removal of another artist’s extensions (${removal?.price || '+200 KGS'}, ${removal?.duration || '20 min'}) uses a gentle cream remover — zero stinging, pulling, or damage to your natural lashes.`,
         suggestions: ['Book new lash set', 'Lash lamination', 'Address & booking'],
       };
     }
@@ -422,7 +422,7 @@ export function generateStudioReply(
   if (asksLed) {
     const variants = ledLash?.variants?.map((v) => `${v.label} — ${v.price}`).join(', ');
     return {
-      text: `LED-наращивание — это мгновенная полимеризация клея за 1–2 секунды под безопасным холодным LED-лучом. Нет резких испарений и покраснения глаз, можно умываться сразу после процедуры, а стойкость достигает 7–8 недель.\n\nСтоимость: ${ledLash?.price || 'от 2 500 сом'}${variants ? ` (${variants})` : ''}.`,
+      text: `LED-наращивание — это мгновенная полимеризация клея за 1–2 секунды под безопасным холодным LED-лучом. Нет резких испарений и покраснения глаз, можно умываться сразу после процедуры, а стойкость достигает 7–8 недель.\n\nСтоимость: ${ledLash?.price || '+200 сом к наращиванию'}${variants ? ` (${variants})` : ''}.`,
       suggestions: ['Уход после процедуры', 'Сравнить с Classic–5D', 'Адрес и запись'],
     };
   }
@@ -459,7 +459,7 @@ export function generateStudioReply(
 
   if (asksRemoval) {
     return {
-      text: `Снятие наращённых ресниц (${removal?.price || '400 сом'}, ${removal?.duration || '20 мин'}) проводится мягким кремовым ремувером без щипания и вреда для родных ресниц, с увлажняющим уходом в конце.`,
+      text: `Снятие чужого наращивания (${removal?.price || '+200 сом'}, ${removal?.duration || '20 мин'}) проводится мягким кремовым ремувером без щипания и вреда для родных ресниц, с увлажняющим уходом в конце.`,
       suggestions: ['Подобрать объём ресниц', 'Ламинирование ресниц', 'Адрес и запись'],
     };
   }
