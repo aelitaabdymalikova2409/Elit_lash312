@@ -134,8 +134,7 @@ export const DEFAULT_STUDIO_CONFIGS: Record<Language, StudioConfig> = {
           'Невесомое моделирование взгляда ультратонкими шёлковыми волокнами. Идеальная проработка каждого угла глаза, мягкие переходы длин и комфортная носка до 6 недель без утяжеления.',
         variants: [
           { label: 'Classic (1D)', price: '1 600 сом' },
-          { label: '2D объём', price: '1 800 сом' },
-          { label: '3D объём', price: '1 800 сом' },
+          { label: '2D–3D объём', price: '1 800 сом' },
           { label: '4D–5D объём', price: '2 000 сом' },
         ],
         image: SHARED_IMAGES.lashExtensions,
@@ -344,8 +343,7 @@ export const DEFAULT_STUDIO_CONFIGS: Record<Language, StudioConfig> = {
           'Ультра жука жибек булалар менен көз карашты салмаксыз моделдөө. Көздүн ар бир бурчун кылдат иштеп чыгуу, узундуктун жумшак өтүшү жана оордук сездирбей 6 жумага чейин ыңгайлуу алып жүрүү.',
         variants: [
           { label: 'Classic (1D)', price: '1 600 сом' },
-          { label: '2D көлөм', price: '1 800 сом' },
-          { label: '3D көлөм', price: '1 800 сом' },
+          { label: '2D–3D көлөм', price: '1 800 сом' },
           { label: '4D–5D көлөм', price: '2 000 сом' },
         ],
         image: SHARED_IMAGES.lashExtensions,
@@ -554,8 +552,7 @@ export const DEFAULT_STUDIO_CONFIGS: Record<Language, StudioConfig> = {
           'Weightless eye styling using ultra-fine silk fibers. Precision inner-to-outer corner mapping, seamless length transitions, and comfortable wear for up to 6 weeks.',
         variants: [
           { label: 'Classic (1D)', price: '1,600 KGS' },
-          { label: '2D Volume', price: '1,800 KGS' },
-          { label: '3D Volume', price: '1,800 KGS' },
+          { label: '2D–3D Volume', price: '1,800 KGS' },
           { label: '4D–5D Volume', price: '2,000 KGS' },
         ],
         image: SHARED_IMAGES.lashExtensions,
