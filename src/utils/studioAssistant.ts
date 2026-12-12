@@ -242,7 +242,7 @@ export function generateStudioReply(
     if (asksVolume) {
       const variants = lashExt?.variants?.map((v) => `${v.label}: ${v.price}`).join('\n• ');
       return {
-        text: `Кирпик көлөмүн көзүңүздүн формасына жана табигый кирпиктерге жараша тандайбыз:\n• Classic (1D) — тушь сүйкөгөндөй эң табигый эффект\n• 2D — жеңил, жумшак жана эң популярдуу тандоо\n• 3D — терең жана көрктүү көз караш\n• 4D–5D — ачык жана коюу кечки эффект\n\n${variants ? `Актуалдуу баалар:\n• ${variants}` : `Баасы: ${lashExt?.price || '1 800 сомдон'}`}`,
+        text: `Кирпик көлөмүн көзүңүздүн формасына жана табигый кирпиктерге жараша тандайбыз:\n• Classic (1D) — тушь сүйкөгөндөй эң табигый эффект\n• 2D — жеңил, жумшак жана эң популярдуу тандоо\n• 3D — терең жана көрктүү көз караш\n• 4D–5D — ачык жана коюу кечки эффект\n\n${variants ? `Актуалдуу баалар:\n• ${variants}` : `Баасы: ${lashExt?.price || '1 600 сомдон'}`}`,
         suggestions: ['LED-өстүрүү эмнеси менен айырмаланат?', 'Канча убакыт кармалат?', 'Дарек жана жазылуу'],
       };
     }
@@ -336,7 +336,7 @@ export function generateStudioReply(
     if (asksVolume) {
       const variants = lashExt?.variants?.map((v) => `${v.label}: ${v.price}`).join('\n• ');
       return {
-        text: `We tailor every lash set to your eye shape and natural lash strength:\n• Classic (1D) — natural mascara-like definition\n• 2D Volume — soft, airy, our most requested everyday look\n• 3D Volume — fuller, expressive framing\n• 4D–5D Volume — bold, glamorous density\n\n${variants ? `Current rates:\n• ${variants}` : `Price: ${lashExt?.price || 'from 1,800 KGS'}`}`,
+        text: `We tailor every lash set to your eye shape and natural lash strength:\n• Classic (1D) — natural mascara-like definition\n• 2D Volume — soft, airy, our most requested everyday look\n• 3D Volume — fuller, expressive framing\n• 4D–5D Volume — bold, glamorous density\n\n${variants ? `Current rates:\n• ${variants}` : `Price: ${lashExt?.price || 'from 1,600 KGS'}`}`,
         suggestions: ['What is LED lash extension?', 'Aftercare tips', 'Address & booking'],
       };
     }
@@ -430,7 +430,7 @@ export function generateStudioReply(
   if (asksVolume) {
     const variants = lashExt?.variants?.map((v) => `${v.label}: ${v.price}`).join('\n• ');
     return {
-      text: `Мы подбираем объём индивидуально под разрез глаз и густоту родных ресниц:\n• Classic (1D) — эффект лёгкой туши и максимальная естественность\n• 2D объём — воздушная мягкость, самый популярный вариант на каждый день\n• 3D объём — выразительный пушистый акцент\n• 4D–5D — глубокий яркий взгляд\n\n${variants ? `Актуальный прайс:\n• ${variants}` : `Стоимость: ${lashExt?.price || 'от 1 800 сом'}`}`,
+      text: `Мы подбираем объём индивидуально под разрез глаз и густоту родных ресниц:\n• Classic (1D) — эффект лёгкой туши и максимальная естественность\n• 2D объём — воздушная мягкость, самый популярный вариант на каждый день\n• 3D объём — выразительный пушистый акцент\n• 4D–5D — глубокий яркий взгляд\n\n${variants ? `Актуальный прайс:\n• ${variants}` : `Стоимость: ${lashExt?.price || 'от 1 600 сом'}`}`,
       suggestions: ['Что такое LED-наращивание?', 'Уход после процедуры', 'Адрес и запись'],
     };
   }
