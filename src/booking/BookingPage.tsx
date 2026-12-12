@@ -389,8 +389,15 @@ export function BookingPage() {
             <a
               href="/"
               onClick={(e) => onInternalLinkClick(e, '/')}
-              className="font-display text-xl sm:text-2xl font-semibold tracking-tight whitespace-nowrap"
+              className="inline-flex items-center gap-2 font-display text-xl sm:text-2xl font-semibold tracking-tight whitespace-nowrap"
             >
+              <img
+                src="/src/assets/images/logo_elit_lash.png"
+                alt=""
+                width={36}
+                height={36}
+                className="w-9 h-9 rounded-full"
+              />
               {config.contacts.studioName}
             </a>
             <LanguageSwitcher language={language} onChange={changeLanguage} variant="compact" />
