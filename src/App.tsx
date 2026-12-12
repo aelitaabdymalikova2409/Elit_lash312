@@ -21,6 +21,7 @@ import {
 import { Language, UI_STRINGS } from './data/translations';
 import { Header } from './components/Header';
 import { WeatherTicker } from './components/WeatherTicker';
+import { WorkVideos } from './components/WorkVideos';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { ResilientImage } from './components/ResilientImage';
 import { BeforeAfterSlider } from './components/BeforeAfterSlider';
@@ -431,6 +432,8 @@ export default function App() {
                   </figure>
                 ))}
               </div>
+
+              <WorkVideos language={language} />
             </div>
           </section>
 
