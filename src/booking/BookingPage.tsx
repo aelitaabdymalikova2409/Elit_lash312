@@ -30,6 +30,7 @@ import {
 } from './format';
 import { MonthCalendar } from './MonthCalendar';
 import { onInternalLinkClick } from './router';
+import { cancelHref, saveMyBooking, upcomingMyBookings, type SavedBooking } from './myBookings';
 
 type Step = 1 | 2 | 3 | 'done';
 
@@ -91,6 +92,9 @@ export function BookingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<CreatedBooking | null>(null);
+  const [cancelInfo, setCancelInfo] = useState<{ link: string; deadlineMs: number } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [myUpcoming, setMyUpcoming] = useState<SavedBooking[]>(() => upcomingMyBookings());
 
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -244,7 +248,7 @@ export function BookingPage() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const { booking } = await publicApi.book({
+      const { booking, cancelToken, cancelDeadlineMs } = await publicApi.book({
         serviceIds: selectedIds,
         date,
         time,
@@ -254,6 +258,11 @@ export function BookingPage() {
         website: honeypot,
       });
       setResult(booking);
+      if (cancelToken) {
+        saveMyBooking({ id: booking.id, t: cancelToken, startMs: booking.startMs });
+        setMyUpcoming(upcomingMyBookings());
+        setCancelInfo({ link: `${window.location.origin}${cancelHref(booking.id, cancelToken)}`, deadlineMs: cancelDeadlineMs });
+      }
       goTo('done');
     } catch (err) {
       const msg = errorText(err, t);
@@ -419,6 +428,23 @@ export function BookingPage() {
 
           {/* Мастер */}
           <MasterCard t={t} image={MASTER_PHOTO} />
+
+          {step !== 'done' && myUpcoming.length > 0 && (
+            <a
+              href="/booking/cancel"
+              onClick={(e) => onInternalLinkClick(e, '/booking/cancel')}
+              className="-mt-4 mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-4 rounded-2xl bg-[#F3E6D2] border border-[#E2C79E] text-sm hover:border-gold transition-colors"
+            >
+              <span>
+                <CalendarDays className="inline w-4 h-4 mr-1.5 -mt-0.5 text-gold-deep" />
+                {t.cancel.banner}:{' '}
+                <b className="first-letter:uppercase">
+                  {formatDateLong(msToDateKey(myUpcoming[0].startMs), language)}, {msToHm(myUpcoming[0].startMs)}
+                </b>
+              </span>
+              <span className="font-semibold underline underline-offset-4">{t.cancel.manage}</span>
+            </a>
+          )}
 
           <div ref={topRef} className="scroll-mt-24" />
 
@@ -741,6 +767,48 @@ export function BookingPage() {
                         {t.contactStudio}
                       </a>
                     </div>
+                    {cancelInfo && (
+                      <div className="max-w-md mx-auto text-left rounded-2xl border border-gold/25 bg-ivory p-4 sm:p-5 space-y-3">
+                        <div>
+                          <div className="font-semibold text-sm">{t.cancel.manageTitle}</div>
+                          <p className="text-xs text-taupe">{t.cancel.manageHint}</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <input
+                            readOnly
+                            value={cancelInfo.link}
+                            aria-label={t.cancel.linkLabel}
+                            onFocus={(e) => e.currentTarget.select()}
+                            className="flex-1 min-w-0 min-h-[42px] px-3 rounded-xl bg-porcelain border border-gold/25 text-xs text-taupe"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void navigator.clipboard?.writeText(cancelInfo.link).then(() => {
+                                setCopied(true);
+                                window.setTimeout(() => setCopied(false), 2000);
+                              });
+                            }}
+                            className="shrink-0 min-h-[42px] px-3.5 rounded-xl border border-gold/40 text-xs font-semibold hover:bg-powder"
+                          >
+                            {copied ? t.cancel.copied : t.cancel.copy}
+                          </button>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <a
+                            href={cancelInfo.link.replace(window.location.origin, '')}
+                            onClick={(e) => onInternalLinkClick(e, cancelInfo.link.replace(window.location.origin, ''))}
+                            className="text-sm font-semibold text-[#7A2E1F] underline underline-offset-4"
+                          >
+                            {t.cancel.cancelButton}
+                          </a>
+                          <span className="text-[11px] text-taupe">
+                            {t.cancel.until} {formatDateLong(msToDateKey(cancelInfo.deadlineMs), language)}, {msToHm(cancelInfo.deadlineMs)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="flex flex-wrap items-center justify-center gap-5 text-sm">
                       <button type="button" onClick={resetAll} className="underline underline-offset-4 text-taupe hover:text-espresso">
                         {t.newBooking}

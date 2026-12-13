@@ -1,4 +1,4 @@
-import type { Booking, BookingStatus, DayOverride, DayStatus, ScheduleSettings, Service, TimeBlock } from '../../shared/types';
+import type { Booking, BookingStatus, ClientBooking, DayOverride, DayStatus, ScheduleSettings, Service, TimeBlock } from '../../shared/types';
 
 export class ApiError extends Error {
   constructor(
@@ -114,7 +114,10 @@ export const publicApi = {
     phone: string;
     comment?: string;
     website?: string;
-  }) => request<{ booking: CreatedBooking }>('POST', 'book', { body }),
+  }) => request<{ booking: CreatedBooking; cancelToken: string; cancelDeadlineMs: number }>('POST', 'book', { body }),
+  myBooking: (id: number, t: string) =>
+    request<{ booking: ClientBooking }>('GET', 'my-booking', { params: { id, t } }),
+  cancel: (id: number, t: string) => request<{ booking: ClientBooking }>('POST', 'cancel', { body: { id, t } }),
 };
 
 // ───── Администратор ─────

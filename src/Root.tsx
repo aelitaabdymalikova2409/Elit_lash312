@@ -3,6 +3,7 @@ import App from './App.tsx';
 import { usePathname } from './booking/router';
 
 const BookingPage = lazy(() => import('./booking/BookingPage'));
+const CancelPage = lazy(() => import('./booking/CancelPage'));
 const AdminPanel = lazy(() => import('./booking/admin/AdminPanel').then((m) => ({ default: m.AdminPanel })));
 
 function PageFallback() {
@@ -15,6 +16,13 @@ export default function Root() {
     return (
       <Suspense fallback={<PageFallback />}>
         <BookingPage />
+      </Suspense>
+    );
+  }
+  if (path === '/booking/cancel') {
+    return (
+      <Suspense fallback={<PageFallback />}>
+        <CancelPage />
       </Suspense>
     );
   }

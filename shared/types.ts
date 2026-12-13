@@ -16,6 +16,8 @@ export interface ScheduleSettings {
   bufferMin: number;
   minNoticeMin: number;
   horizonDays: number;
+  /** Клиент может сам отменить запись не позднее чем за столько минут до начала */
+  cancelNoticeMin: number;
 }
 
 export interface DayOverride {
@@ -69,6 +71,25 @@ export interface Booking {
   adminNote: string | null;
   createdMs: number;
   source: 'online' | 'admin';
+  /** Кто отменил запись: клиент сам или мастер в панели */
+  cancelledBy: 'client' | 'admin' | null;
+}
+
+/** Запись глазами клиента (по секретной ссылке) */
+export interface ClientBooking {
+  id: number;
+  clientName: string;
+  services: BookedService[];
+  startMs: number;
+  endMs: number;
+  totalPrice: number | null;
+  totalPriceMax: number | null;
+  priceIncomplete: boolean;
+  status: BookingStatus;
+  cancelledBy: 'client' | 'admin' | null;
+  canCancel: boolean;
+  /** До какого момента можно отменить самостоятельно */
+  cancelDeadlineMs: number;
 }
 
 export interface TimeBlock {

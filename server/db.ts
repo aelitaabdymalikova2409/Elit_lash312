@@ -95,6 +95,11 @@ const SCHEMA: string[] = [
     CHECK (ends_at > starts_at)
   )`,
   `CREATE INDEX IF NOT EXISTS time_blocks_starts_idx ON time_blocks (starts_at)`,
+  // Отмена записи клиентом: секретная ссылка (хранится только хэш), кто и когда отменил
+  `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS cancel_token_hash text`,
+  `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS cancelled_by text`,
+  `ALTER TABLE bookings ADD COLUMN IF NOT EXISTS cancelled_at timestamptz`,
+  `ALTER TABLE settings ADD COLUMN IF NOT EXISTS cancel_notice_min integer NOT NULL DEFAULT 120`,
   // Доплаты (LED, снятие чужого наращивания): отдельный признак и нулевая длительность
   `ALTER TABLE services ADD COLUMN IF NOT EXISTS is_addon boolean NOT NULL DEFAULT false`,
   `DO $$ BEGIN

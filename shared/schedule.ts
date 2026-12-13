@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS: ScheduleSettings = {
   bufferMin: 0,
   minNoticeMin: 120,
   horizonDays: 60,
+  cancelNoticeMin: 120,
 };
 
 /** Рабочие часы на конкретную дату (null — выходной) */

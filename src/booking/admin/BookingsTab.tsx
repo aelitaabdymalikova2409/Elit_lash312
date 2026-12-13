@@ -391,6 +391,9 @@ function BookingCard({
           <div className="flex flex-wrap items-center gap-2">
             <span className={`font-semibold text-base ${b.status === 'cancelled' ? 'line-through text-taupe' : ''}`}>{b.clientName}</span>
             <StatusBadge status={b.status} />
+            {b.status === 'cancelled' && b.cancelledBy === 'client' && (
+              <span className="text-[11px] font-medium text-[#7A2E1F]">отменена клиентом</span>
+            )}
             {b.source === 'admin' && <span className="text-[11px] text-taupe">добавлена вручную</span>}
             <span className="text-[11px] text-taupe ml-auto">#{b.id}</span>
           </div>
