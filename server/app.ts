@@ -1,3 +1,4 @@
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { ConfigError, pgErrorCode, q } from './db.js';
 import { adminPassword, bearer, checkPassword, issueToken, verifyToken } from './auth.js';
 import {
@@ -25,7 +26,7 @@ import {
   studioToMs,
   todayKey,
 } from '../shared/time.js';
-import type { BookedService, BookingStatus, DayOverride, DayStatus, Service } from '../shared/types.js';
+import type { BookedService, BookingStatus, ClientBooking, DayOverride, DayStatus, Service } from '../shared/types.js';
 import { BOOKING_STATUSES } from '../shared/types.js';
 
 const DAY_MS = 86_400_000;
@@ -215,6 +216,9 @@ async function createBooking(request: Request, nowMs: number, asAdmin: boolean):
     status = body.status as BookingStatus;
   }
 
+  // Секретный ключ для самостоятельной отмены: клиент получает его один раз, в базе — только хэш
+  const cancelToken = asAdmin ? null : randomBytes(24).toString('base64url');
+
   try {
     const booking = await insertBooking({
       clientName: name,
@@ -229,6 +233,7 @@ async function createBooking(request: Request, nowMs: number, asAdmin: boolean):
       priceIncomplete: sum.priceIncomplete,
       status,
       source: asAdmin ? 'admin' : 'online',
+      cancelTokenHash: cancelToken ? hashToken(cancelToken) : null,
     });
     if (asAdmin) return json({ booking }, 201);
     // Клиенту возвращаем только сведения о его записи
@@ -246,6 +251,8 @@ async function createBooking(request: Request, nowMs: number, asAdmin: boolean):
           priceIncomplete: booking.priceIncomplete,
           status: booking.status,
         },
+        cancelToken,
+        cancelDeadlineMs: booking.startMs - ctx.settings.cancelNoticeMin * 60_000,
       },
       201
     );
@@ -253,6 +260,84 @@ async function createBooking(request: Request, nowMs: number, asAdmin: boolean):
     if (pgErrorCode(err) === '23P01') throw conflict(); // пересечение интервалов
     throw err;
   }
+}
+
+// ───────────────────────── Отмена записи клиентом ─────────────────────────
+
+function hashToken(token: string): string {
+  return createHash('sha256').update(`elit-lash-cancel:${token}`).digest('hex');
+}
+
+/** Найти запись по номеру и секретному ключу из ссылки клиента */
+async function bookingByToken(idRaw: unknown, tokenRaw: unknown) {
+  const id = Number(idRaw);
+  const token = typeof tokenRaw === 'string' ? tokenRaw.trim() : '';
+  if (!Number.isInteger(id) || id <= 0 || token.length < 16 || token.length > 100) {
+    throw new HttpError(404, 'Запись не найдена. Проверьте ссылку.', 'not_found');
+  }
+  const rows = await q(
+    `SELECT id, client_name, services, status, cancelled_by, cancel_token_hash,
+            total_price, total_price_max, price_incomplete,
+            (extract(epoch from starts_at) * 1000)::bigint AS start_ms,
+            (extract(epoch from ends_at) * 1000)::bigint AS end_ms
+     FROM bookings WHERE id = $1`,
+    [id]
+  );
+  const r = rows[0];
+  const expected = Buffer.from(String(r?.cancel_token_hash ?? ''));
+  const given = Buffer.from(hashToken(token));
+  if (!r || expected.length !== given.length || !timingSafeEqual(expected, given)) {
+    throw new HttpError(404, 'Запись не найдена. Проверьте ссылку.', 'not_found');
+  }
+  return r;
+}
+
+function toClientBooking(r: Record<string, any>, cancelNoticeMin: number, nowMs: number): ClientBooking {
+  const startMs = Number(r.start_ms);
+  const cancelDeadlineMs = startMs - cancelNoticeMin * 60_000;
+  const status = r.status as BookingStatus;
+  return {
+    id: Number(r.id),
+    clientName: r.client_name,
+    services: typeof r.services === 'string' ? JSON.parse(r.services) : r.services,
+    startMs,
+    endMs: Number(r.end_ms),
+    totalPrice: r.total_price === null ? null : Number(r.total_price),
+    totalPriceMax: r.total_price_max === null ? null : Number(r.total_price_max),
+    priceIncomplete: Boolean(r.price_incomplete),
+    status,
+    cancelledBy: r.cancelled_by === 'client' || r.cancelled_by === 'admin' ? r.cancelled_by : null,
+    canCancel: (status === 'new' || status === 'confirmed') && nowMs <= cancelDeadlineMs,
+    cancelDeadlineMs,
+  };
+}
+
+async function getMyBooking(url: URL, nowMs: number): Promise<Response> {
+  const r = await bookingByToken(url.searchParams.get('id'), url.searchParams.get('t'));
+  const settings = await getSettings();
+  return json({ booking: toClientBooking(r, settings.cancelNoticeMin, nowMs) });
+}
+
+async function cancelMyBooking(request: Request, nowMs: number): Promise<Response> {
+  const body = await readBody(request);
+  const r = await bookingByToken(body.id, body.t);
+  const settings = await getSettings();
+  const view = toClientBooking(r, settings.cancelNoticeMin, nowMs);
+  if (view.status === 'cancelled') return json({ booking: view });
+  if (view.status === 'completed') {
+    throw new HttpError(409, 'Эта процедура уже завершена.', 'completed');
+  }
+  if (!view.canCancel) {
+    throw new HttpError(409, 'Отменить онлайн уже нельзя — до записи осталось мало времени. Свяжитесь со студией.', 'too_late');
+  }
+  // Отменяем только активную запись; повторный запрос ничего не меняет
+  await q(
+    `UPDATE bookings SET status = 'cancelled', cancelled_by = 'client', cancelled_at = now(), updated_at = now()
+     WHERE id = $1 AND status IN ('new','confirmed')`,
+    [view.id]
+  );
+  const fresh = await bookingByToken(body.id, body.t);
+  return json({ booking: toClientBooking(fresh, settings.cancelNoticeMin, nowMs) });
 }
 
 // ───────────────────────── Администратор ─────────────────────────
@@ -311,6 +396,11 @@ async function adminUpdateBooking(request: Request, url: URL): Promise<Response>
       throw new HttpError(400, 'Неверный статус.');
     }
     add('status = ?', body.status);
+    if (body.status === 'cancelled') {
+      sets.push(`cancelled_by = 'admin'`, 'cancelled_at = now()');
+    } else {
+      sets.push('cancelled_by = NULL', 'cancelled_at = NULL');
+    }
   }
   if (body.adminNote !== undefined) add('admin_note = ?', cleanMultiline(body.adminNote, 1000) || null);
   if (body.clientName !== undefined) {
@@ -479,9 +569,12 @@ async function adminUpdateSettings(request: Request): Promise<Response> {
   const bufferMin = int(body.bufferMin, 0, 240, 'Перерыв между клиентами (мин)');
   const minNoticeMin = int(body.minNoticeMin, 0, 20160, 'Минимум до записи (мин)');
   const horizonDays = int(body.horizonDays, 1, 366, 'Запись вперёд (дней)');
+  const cancelNoticeMin =
+    body.cancelNoticeMin === undefined ? 120 : int(body.cancelNoticeMin, 0, 20160, 'Отмена клиентом не позднее (мин)');
   await q(
-    `UPDATE settings SET weekly=$1::jsonb, slot_step_min=$2, buffer_min=$3, min_notice_min=$4, horizon_days=$5, updated_at=now() WHERE id=1`,
-    [JSON.stringify(weekly), slotStepMin, bufferMin, minNoticeMin, horizonDays]
+    `UPDATE settings SET weekly=$1::jsonb, slot_step_min=$2, buffer_min=$3, min_notice_min=$4, horizon_days=$5,
+       cancel_notice_min=$6, updated_at=now() WHERE id=1`,
+    [JSON.stringify(weekly), slotStepMin, bufferMin, minNoticeMin, horizonDays, cancelNoticeMin]
   );
   return json({ settings: await getSettings() });
 }
@@ -583,6 +676,10 @@ export async function handle(request: Request, nowMs: number = Date.now()): Prom
         return await getAvailability(url, nowMs);
       case 'POST book':
         return await createBooking(request, nowMs, false);
+      case 'GET my-booking':
+        return await getMyBooking(url, nowMs);
+      case 'POST cancel':
+        return await cancelMyBooking(request, nowMs);
       case 'POST admin-login':
         return await adminLogin(request);
     }

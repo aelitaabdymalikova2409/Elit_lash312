@@ -51,7 +51,7 @@ export async function servicesByIds(ids: number[]): Promise<Service[]> {
 
 export async function getSettings(): Promise<ScheduleSettings> {
   const rows = await q(
-    `SELECT weekly, slot_step_min, buffer_min, min_notice_min, horizon_days FROM settings WHERE id = 1`
+    `SELECT weekly, slot_step_min, buffer_min, min_notice_min, horizon_days, cancel_notice_min FROM settings WHERE id = 1`
   );
   const r = rows[0];
   if (!r) return DEFAULT_SETTINGS;
@@ -61,6 +61,7 @@ export async function getSettings(): Promise<ScheduleSettings> {
     bufferMin: num(r.buffer_min),
     minNoticeMin: num(r.min_notice_min),
     horizonDays: num(r.horizon_days),
+    cancelNoticeMin: r.cancel_notice_min === undefined || r.cancel_notice_min === null ? DEFAULT_SETTINGS.cancelNoticeMin : num(r.cancel_notice_min),
   };
 }
 
@@ -112,7 +113,7 @@ export async function listBlocks(fromMs: number, toMs: number): Promise<TimeBloc
 const BOOKING_COLS = `id, client_name, client_phone, comment, services,
   (extract(epoch from starts_at) * 1000)::bigint AS start_ms,
   (extract(epoch from ends_at) * 1000)::bigint AS end_ms,
-  total_price, total_price_max, price_incomplete, status, admin_note, source,
+  total_price, total_price_max, price_incomplete, status, admin_note, source, cancelled_by,
   (extract(epoch from created_at) * 1000)::bigint AS created_ms`;
 
 export function mapBooking(r: Row): Booking {
@@ -131,6 +132,7 @@ export function mapBooking(r: Row): Booking {
     adminNote: r.admin_note ?? null,
     createdMs: num(r.created_ms),
     source: r.source === 'admin' ? 'admin' : 'online',
+    cancelledBy: r.cancelled_by === 'client' || r.cancelled_by === 'admin' ? r.cancelled_by : null,
   };
 }
 
@@ -163,15 +165,16 @@ export interface NewBooking {
   priceIncomplete: boolean;
   status: BookingStatus;
   source: 'online' | 'admin';
+  cancelTokenHash?: string | null;
 }
 
 export async function insertBooking(b: NewBooking): Promise<Booking> {
   const rows = await q(
     `INSERT INTO bookings (client_name, client_phone, comment, services, starts_at, ends_at, block_end,
-        total_price, total_price_max, price_incomplete, status, source)
+        total_price, total_price_max, price_incomplete, status, source, cancel_token_hash)
      VALUES ($1, $2, $3, $4::jsonb,
         to_timestamp($5::double precision / 1000), to_timestamp($6::double precision / 1000),
-        to_timestamp($7::double precision / 1000), $8, $9, $10, $11, $12)
+        to_timestamp($7::double precision / 1000), $8, $9, $10, $11, $12, $13)
      RETURNING ${BOOKING_COLS}`,
     [
       b.clientName,
@@ -186,6 +189,7 @@ export async function insertBooking(b: NewBooking): Promise<Booking> {
       b.priceIncomplete,
       b.status,
       b.source,
+      b.cancelTokenHash ?? null,
     ]
   );
   return mapBooking(rows[0]);

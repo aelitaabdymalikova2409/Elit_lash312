@@ -57,7 +57,7 @@ export function ScheduleTab({ onAuthError }: { onAuthError: () => void }) {
     setSaved(false);
     setSettings((s) => (s ? { ...s, weekly: s.weekly.map((w) => (w.day === day ? { ...w, ...patch } : w)) } : s));
   };
-  const setNum = (k: 'slotStepMin' | 'bufferMin' | 'minNoticeMin' | 'horizonDays', v: number) => {
+  const setNum = (k: 'slotStepMin' | 'bufferMin' | 'minNoticeMin' | 'horizonDays' | 'cancelNoticeMin', v: number) => {
     setSaved(false);
     setSettings((s) => (s ? { ...s, [k]: v } : s));
   };
@@ -192,6 +192,24 @@ export function ScheduleTab({ onAuthError }: { onAuthError: () => void }) {
               {[14, 30, 45, 60, 90, 120, 180].map((d) => (
                 <option key={d} value={d}>
                   {d} дней
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Клиент может сам отменить запись не позднее чем за" className="sm:col-span-2">
+            <select value={settings.cancelNoticeMin} onChange={(e) => setNum('cancelNoticeMin', Number(e.target.value))} className={inputCls}>
+              {[
+                [0, 'до начала процедуры'],
+                [60, '1 час'],
+                [120, '2 часа'],
+                [180, '3 часа'],
+                [360, '6 часов'],
+                [720, '12 часов'],
+                [1440, '1 день'],
+                [2880, '2 дня'],
+              ].map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
                 </option>
               ))}
             </select>

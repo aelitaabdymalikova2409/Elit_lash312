@@ -93,6 +93,33 @@ export interface BookingStrings {
   legendFree: string;
   legendFull: string;
   legendOff: string;
+  cancel: {
+    manageTitle: string;
+    manageHint: string;
+    linkLabel: string;
+    copy: string;
+    copied: string;
+    cancelButton: string;
+    until: string;
+    banner: string;
+    manage: string;
+    pageTitle: string;
+    myBookings: string;
+    noSaved: string;
+    confirmQuestion: string;
+    confirmYes: string;
+    confirmNo: string;
+    cancelling: string;
+    doneTitle: string;
+    doneText: string;
+    statusActive: string;
+    statusCancelledClient: string;
+    statusCancelledStudio: string;
+    statusCompleted: string;
+    tooLate: string;
+    notFound: string;
+    bookAgain: string;
+  };
 }
 
 const ru: BookingStrings = {
@@ -188,6 +215,33 @@ const ru: BookingStrings = {
   legendFree: 'есть время',
   legendFull: 'всё занято',
   legendOff: 'выходной',
+  cancel: {
+    manageTitle: 'Планы изменились?',
+    manageHint: 'Запись можно отменить самостоятельно по этой ссылке — сохраните её.',
+    linkLabel: 'Ссылка для отмены',
+    copy: 'Скопировать',
+    copied: 'Скопировано',
+    cancelButton: 'Отменить запись',
+    until: 'Отменить онлайн можно до',
+    banner: 'У вас есть запись',
+    manage: 'Посмотреть или отменить',
+    pageTitle: 'Моя запись',
+    myBookings: 'Мои записи',
+    noSaved: 'В этом браузере нет сохранённых записей. Откройте ссылку для отмены, которую вы получили после записи, или свяжитесь со студией.',
+    confirmQuestion: 'Точно отменить запись? Время освободится для других клиентов.',
+    confirmYes: 'Да, отменить',
+    confirmNo: 'Нет, оставить',
+    cancelling: 'Отменяем…',
+    doneTitle: 'Запись отменена',
+    doneText: 'Мы освободили это время. Будем рады видеть вас в другой день!',
+    statusActive: 'Запись активна',
+    statusCancelledClient: 'Вы отменили эту запись',
+    statusCancelledStudio: 'Запись отменена студией',
+    statusCompleted: 'Процедура завершена',
+    tooLate: 'До записи осталось мало времени — отменить онлайн уже нельзя. Пожалуйста, свяжитесь со студией.',
+    notFound: 'Запись не найдена. Проверьте ссылку или свяжитесь со студией.',
+    bookAgain: 'Записаться на другое время',
+  },
 };
 
 const ky: BookingStrings = {
@@ -283,6 +337,33 @@ const ky: BookingStrings = {
   legendFree: 'бош убакыт бар',
   legendFull: 'баары ээленген',
   legendOff: 'дем алыш',
+  cancel: {
+    manageTitle: 'Пландар өзгөрдүбү?',
+    manageHint: 'Жазылууну ушул шилтеме аркылуу өзүңүз жокко чыгара аласыз — аны сактап коюңуз.',
+    linkLabel: 'Жокко чыгаруу шилтемеси',
+    copy: 'Көчүрүү',
+    copied: 'Көчүрүлдү',
+    cancelButton: 'Жазылууну жокко чыгаруу',
+    until: 'Онлайн жокко чыгаруу мөөнөтү:',
+    banner: 'Сиздин жазылууңуз бар',
+    manage: 'Көрүү же жокко чыгаруу',
+    pageTitle: 'Менин жазылуум',
+    myBookings: 'Менин жазылууларым',
+    noSaved: 'Бул браузерде сакталган жазылуу жок. Жазылгандан кийин алган шилтемени ачыңыз же студия менен байланышыңыз.',
+    confirmQuestion: 'Жазылууну чындап эле жокко чыгарасызбы? Бул убакыт башка кардарларга бошойт.',
+    confirmYes: 'Ооба, жокко чыгаруу',
+    confirmNo: 'Жок, калтыруу',
+    cancelling: 'Жокко чыгарылууда…',
+    doneTitle: 'Жазылуу жокко чыгарылды',
+    doneText: 'Бул убакыт бошотулду. Сизди башка күнү күтөбүз!',
+    statusActive: 'Жазылуу активдүү',
+    statusCancelledClient: 'Бул жазылууну сиз жокко чыгаргансыз',
+    statusCancelledStudio: 'Жазылууну студия жокко чыгарган',
+    statusCompleted: 'Процедура аяктаган',
+    tooLate: 'Жазылууга аз убакыт калды — онлайн жокко чыгарууга болбойт. Студия менен байланышыңыз.',
+    notFound: 'Жазылуу табылган жок. Шилтемени текшериңиз же студия менен байланышыңыз.',
+    bookAgain: 'Башка убакытка жазылуу',
+  },
 };
 
 const en: BookingStrings = {
@@ -378,6 +459,33 @@ const en: BookingStrings = {
   legendFree: 'available',
   legendFull: 'fully booked',
   legendOff: 'day off',
+  cancel: {
+    manageTitle: 'Plans changed?',
+    manageHint: 'You can cancel the booking yourself with this link — please save it.',
+    linkLabel: 'Cancellation link',
+    copy: 'Copy',
+    copied: 'Copied',
+    cancelButton: 'Cancel booking',
+    until: 'Online cancellation is possible until',
+    banner: 'You have a booking',
+    manage: 'View or cancel',
+    pageTitle: 'My booking',
+    myBookings: 'My bookings',
+    noSaved: 'No bookings are saved in this browser. Open the cancellation link you got after booking, or contact the studio.',
+    confirmQuestion: 'Cancel this booking? The time will become available to other clients.',
+    confirmYes: 'Yes, cancel',
+    confirmNo: 'No, keep it',
+    cancelling: 'Cancelling…',
+    doneTitle: 'Booking cancelled',
+    doneText: 'The time slot has been released. We hope to see you another day!',
+    statusActive: 'Booking is active',
+    statusCancelledClient: 'You cancelled this booking',
+    statusCancelledStudio: 'Cancelled by the studio',
+    statusCompleted: 'Procedure completed',
+    tooLate: 'It is too close to the appointment to cancel online. Please contact the studio.',
+    notFound: 'Booking not found. Check the link or contact the studio.',
+    bookAgain: 'Book another time',
+  },
 };
 
 export const BOOKING_STRINGS: Record<Language, BookingStrings> = { ru, ky, en };
